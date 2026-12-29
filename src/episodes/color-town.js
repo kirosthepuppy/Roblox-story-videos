@@ -17,6 +17,9 @@ export default {
   title: 'The Boy With No Color',
   narrator: 'af_heart',
   targetSeconds: 60,
+  premise: 'Everyone is assigned a color at birth, but Leo is born gray and treated as nothing.',
+  twist: 'The Mayor does not give babies a color, he drains all the others away, and Leo is the one it failed on. It is town 1 of 90.',
+  youtube: {title: 'He Was Born Without a Color… Then He Found His File', hashtags: ['#shorts', '#roblox', '#inthistown', '#storytime', '#animation', '#plottwist']},
   cast: {
     leo: {...LIBRARY.boy, name: 'Leo', skin: '#b4b6bb', shirt: '#7f8289', pants: '#5b5e66', shoes: '#3d3f45', hairColor: '#4d4f56'},
     mom: painted(C.teal, 'mom'),

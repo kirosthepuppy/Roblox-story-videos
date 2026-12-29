@@ -27,9 +27,15 @@ raise its idle timeout at github.com/settings/codespaces (up to 240 minutes) bef
 | `npm start` | Phone app on port 3000 |
 | `npm run episode` | Render episode 1 at 1080x1920 to `out/` |
 | `npm run episode -- preview` | Quick 540x960 version |
+| `npm run produce -- <name>` | Full checked production of an episode (see `CLAUDE.md`) |
 | `npm run stills` | Contact sheet of every scene, `out/sheet.jpg` |
 | `npm test` | Story parser and asset checks |
 | `npm run studio` | Remotion Studio (needs `npm start` running) |
+
+## Daily episodes
+
+Open Claude Code in this Codespace and send `new episode`. It writes an original story, renders and checks it, and saves
+`out/<name>.mp4` with `out/<name>.json` (YouTube title and hashtags). Finished stories are listed in `episodes.json`.
 
 ## Where things are
 

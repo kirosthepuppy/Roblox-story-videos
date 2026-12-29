@@ -6,12 +6,13 @@ import {compile, DATA} from './compile.mjs';
 import {renderEpisode} from './render.mjs';
 
 const {cancelSignal, cancel} = makeCancelSignal();
+let cancelled = false;
 process.on('message', async (m) => {
-  if (m.type === 'cancel') return cancel();
+  if (m.type === 'cancel') { cancelled = true; return cancel(); }
   const send = (x) => process.connected && process.send(x);
   try {
     if (m.type === 'compile') await compile(m.story, (p) => send({progress: p * 0.92}));
-    if (m.type === 'render') await renderEpisode(m.id, m.base, {quality: m.quality, cancelSignal, onProgress: (p) => send({progress: p})});
+    if (m.type === 'render') await renderEpisode(m.id, m.base, {quality: m.quality, cancelSignal, isCancelled: () => cancelled, log: console.log, onProgress: (p) => send({progress: p})});
     send({done: true});
   } catch (e) {
     console.error(e);
@@ -19,4 +20,4 @@ process.on('message', async (m) => {
   }
   setTimeout(() => process.exit(0), 200);
 });
-process.on('disconnect', () => { cancel(); setTimeout(() => process.exit(0), 3000); });
+process.on('disconnect', () => { cancelled = true; cancel(); setTimeout(() => process.exit(0), 3000); });

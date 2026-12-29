@@ -7,7 +7,8 @@
     "studio": "remotion studio src/index.jsx --port 3001",
     "episode": "node server/cli.mjs",
     "stills": "node server/cli.mjs stills",
-    "test": "node --test server/*.test.mjs"
+    "test": "node --test server/*.test.mjs",
+    "produce": "node server/produce.mjs"
   },
   "dependencies": {
     "@fontsource/lilita-one": "^6.0.0",

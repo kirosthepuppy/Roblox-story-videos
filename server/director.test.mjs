@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
+import {validate} from './produce.mjs';
+import {segments} from './render.mjs';
 import {direct, OPTIONS, revise} from './director.mjs';
 import {LIBRARY} from '../src/episodes/cast.js';
 import color from '../src/episodes/color-town.js';
@@ -38,4 +41,18 @@ test('phone edits apply, bad values are ignored', () => {
   assert.equal(r.shots[0].place, 'lab');
   assert.equal(r.shots[0].plan.action, 'dance');
   assert.equal(r.shots[0].camera.move, s.shots[0].camera.move);
+});
+test('every episode file is valid and unique', async () => {
+  const dir = new URL('../src/episodes/', import.meta.url);
+  for (const f of fs.readdirSync(dir).filter((x) => x !== 'cast.js')) {
+    const {default: s} = await import(new URL(f, dir));
+    assert.deepEqual(validate(s, f.replace('.js', '')), [], f);
+  }
+});
+test('segments cover every frame once', () => {
+  const shots = [3, 5, 4, 14, 2, 6].reduce((a, d) => [...a, {start: a.at(-1)?.end ?? 0, end: (a.at(-1)?.end ?? 0) + d}], []);
+  const s = segments({shots});
+  assert.equal(s[0][0], 0);
+  assert.equal(s.at(-1)[1], 34 * 30 - 1);
+  s.slice(1).forEach((x, i) => assert.equal(x[0], s[i][1] + 1));
 });
