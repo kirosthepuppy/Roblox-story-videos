@@ -8,7 +8,7 @@ export const makeCards = (shots) => {
     let card = null;
     for (const w of l.words) {
       const len = card ? card.words.reduce((n, x) => n + x.w.length + 1, 0) : 0;
-      if (!card || card.words.length >= 4 || len + w.w.length > 17 || /[.,!?:;]["”’]?$/.test(card.words.at(-1).w)) cards.push((card = {by: l.by, words: []}));
+      if (!card || card.words.length >= 4 || len + w.w.length > 16 || /[.,!?:;]["”’]?$/.test(card.words.at(-1).w)) cards.push((card = {by: l.by, words: []}));
       card.words.push(w);
     }
   }

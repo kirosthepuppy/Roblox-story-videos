@@ -30,7 +30,7 @@ const styleFor = (voice, n) => {
   return voices[voice].slice(o, o + 256);
 };
 
-const FIX = {leo: 'lˈiːoʊ', roblox: 'ɹˈoʊblɑks'};
+const FIX = {AM: 'ˌeɪˈɛm', PM: 'pˌiːˈɛm', leo: 'lˈiːoʊ', roblox: 'ɹˈoʊblɑks'};
 const clean = (p) => p.replace(/ʲ/g, 'j').replace(/r/g, 'ɹ').replace(/x/g, 'k').replace(/ɬ/g, 'l').trim();
 
 // Split "Hello, big world!" into phoneme groups that map one-to-one to the written words.
@@ -47,7 +47,7 @@ const toPhonemes = async (text) => {
       for (const w of bare) groups.push(clean((await phonemize(w, 'en-us')).join(' ')) || 'ə');
     }
     bare.forEach((w, i) => {
-      const f = FIX[w.toLowerCase()];
+      const f = FIX[w] ?? FIX[w.toLowerCase()];
       if (f) groups[i] = f;
       const tail = run[i].match(/[.,!?;:…]/)?.[0] ?? '';
       out.push({w: run[i], p: groups[i] + (/[.,!?;:…]["'”’)]*$/.test(run[i]) ? tail : '')});

@@ -18,10 +18,13 @@ Do all of this without asking questions:
    - Family friendly. No real people, brands or existing characters.
 3. **`npm run produce -- <name> check`** (about 1-2 minutes). Read `data/review/<name>-check.jpg` and fix staging: faces visible, nobody
    blocking the camera, nobody cut off, captions clear, text readable. Repeat until clean.
-4. **`npm run produce -- <name>`** in the background (about 35-45 minutes). It renders in segments, scans every frame, redoes faulty
+4. **`npm run produce -- <name>`** in the background (about 30-45 minutes). It renders in segments, scans every frame, redoes faulty
    segments, and writes `out/<name>.mp4`, `out/<name>.json` and the ledger entry. If it stops, run it again: finished segments are kept.
 5. **Read `data/review/<name>-final.jpg`** as a last visual check (faces and tags present to the end). Fix and rerun if anything is wrong.
-6. Only then end the message with exactly one line: `EPISODE READY: out/<name>.mp4`
+6. **Commit and push to `main`** (the user has approved this for every finished episode): the story file, `episodes.json`, and any engine
+   fixes made for the episode. Run `npm test` and look at `git status` first, stage only those files, never force-push. If the push fails, say so;
+   the episode is still ready.
+7. Only then end the message with exactly one line: `EPISODE READY: out/<name>.mp4`
    If it cannot be fixed: `EPISODE FAILED: <reason>`
 
 Never print the READY line before steps 4 and 5 have both passed. Avoid other heavy work while rendering: memory is tight.

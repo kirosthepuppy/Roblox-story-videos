@@ -97,7 +97,7 @@ export class Character {
     this.armR = pivot(1.5, 1.6);
     for (const l of [this.legL, this.legR]) {
       mesh(G.limb, m.pants, l, 0, -1, 0);
-      mesh(G.shoe, m.shoes, l, 0, -1.79, 0.04);
+      mesh(G.shoe, m.shoes, l, 0, -1.815, 0.04);
     }
     for (const a of [this.armL, this.armR]) {
       mesh(G.limb, m.skin, a, 0, -0.6, 0);
