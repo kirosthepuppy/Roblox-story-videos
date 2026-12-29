@@ -22,6 +22,7 @@ const INDOOR = {
   classroom: {key: '#fff6e0', amb: '#fff6e6', i: 2.3, a: 1.5},
   lab: {key: '#eaf0ff', amb: '#b9c6ee', i: 3.6, a: 2.5},
   hospital: {key: '#ffffff', amb: '#e8f6ff', i: 2.1, a: 1.5},
+  storeroom: {key: '#ffe0b0', amb: '#d8c4e6', i: 2.7, a: 1.75},
   office: {key: '#ffd9a0', amb: '#d9b8a0', i: 2.2, a: 1.15},
 };
 
@@ -42,6 +43,7 @@ export class Stage {
     this.rooms = {};
     this.actors = new Map();
     this.papers = new Map();
+    this.parcels = [];
     this.shotIndex = -1;
 
     this.sun = new THREE.DirectionalLight('#fff', 3);
@@ -133,6 +135,19 @@ export class Stage {
     return m;
   }
 
+  // Loose parcels on the ground: {at: [x, y, z], size, turn, shake}
+  parcel(i) {
+    if (!this.parcels[i]) {
+      const g = new THREE.Group();
+      const part = (w, h, d, color) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), new THREE.MeshLambertMaterial({color})); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+      part(1, 0.8, 1, '#c89455');
+      g.userData.tape = part(0.24, 0.81, 1.02, '#e8d29a');
+      this.scene.add(g);
+      this.parcels[i] = g;
+    }
+    return this.parcels[i];
+  }
+
   setup(shot, index) {
     this.shotIndex = index;
     this.shot = shot;
@@ -194,6 +209,8 @@ export class Stage {
       return {a, ch, path, seg, len: seg.reduce((x, y) => x + y, 0), seed: i * 1.7 + (spec.seed || 0)};
     });
     this.sheets = (shot.papers || []).map((d, i) => { const m = this.paper(d, JSON.stringify(d) + i); m.visible = true; return [d, m]; });
+    this.parcels.forEach((g) => { g.visible = false; });
+    (shot.parcels || []).forEach((d, i) => { const g = this.parcel(i); g.visible = true; g.userData.tape.material.color.set(d.tape || '#e8d29a'); });
     if (this.outdoor) {
       // half-size of the shadowed area: big for aerials, tight for character shots
       this.shadowSize = ['crane', 'rise'].includes(shot.camera.move) ? 75 : 30;
@@ -293,6 +310,16 @@ export class Stage {
       m.rotation.set(-0.1 + Math.sin(t * 1.3) * 0.02, (d.yaw || 0) + (1 - flip) * Math.PI + Math.sin(t * 0.9) * 0.05, Math.sin(t) * 0.015);
       m.scale.setScalar(d.scale || 1);
     }
+
+    (shot.parcels || []).forEach((d, i) => {
+      const g = this.parcels[i];
+      const s = d.size || 1.8;
+      // shaking comes in knocks: three hits, then a pause
+      const k = d.shake && t > (d.shakeFrom || 0) ? Math.max(0, Math.sin(t * 17)) * (t % 1.3 < 0.75 ? 1 : 0.1) : 0;
+      g.position.set(ox + d.at[0], oy + (this.outdoor ? 0.42 : 0.1) + d.at[1] + k * 0.35, oz + d.at[2]);
+      g.rotation.set(0, d.turn || 0, k * 0.12 * Math.sin(t * 31));
+      g.scale.setScalar(s);
+    });
 
     // focus: actor id(s), explicit point, or the middle of everybody
     const on = shot.camera.on;

@@ -252,7 +252,44 @@ const office = (b, g, r) => {
   lampStand(b, -7.4, -7);
 };
 
-export const ROOMS = {livingroom, bedroom, classroom, lab, hospital, office};
+const parcel = (b, x, y, z, s, r, ry = 0) => {
+  const card = ['#c89455', '#b98347', '#d3a468'][Math.floor(r() * 3)];
+  const tape = ['#e8d29a', '#d9594c', '#4f9ed0', '#5fb36a', '#e8d29a'][Math.floor(r() * 5)];
+  b.box(x, y, z, s, s * 0.8, s, card, {ry, ao: 0.82});
+  b.box(x, y, z, s * 0.24, s * 0.81, s * 1.02, tape, {ry, ao: 1});
+};
+
+const storeroom = (b, g, r) => {
+  shell(b, '#6b5a78', '#8a6a4c', {ceiling: '#3b3346', trim: '#4a3d57'});
+  const rack = (x, z, w, deep, along) => {
+    for (let y = 0; y < 14; y += 3.3) {
+      b.box(x, y + 0.2, z, along ? w : deep, 0.3, along ? deep : w, '#5d4030', {ao: 1});
+      for (let q = -w / 2 + 1.1; q < w / 2 - 0.6; q += 2.1) {
+        const s = 1.4 + r() * 0.5;
+        if (r() > 0.1) parcel(b, x + (along ? q : 0), y + 0.5, z + (along ? 0 : q), s, r, (r() - 0.5) * 0.3);
+      }
+    }
+    for (const e of [-1, 1]) b.box(x + (along ? (e * w) / 2 : 0), 0, z + (along ? 0 : (e * w) / 2), along ? 0.35 : deep, 14, along ? deep : 0.35, '#4c3325');
+  };
+  rack(-8.6, -9.4, 11, 2.2, true);
+  rack(8.6, -9.4, 11, 2.2, true);
+  rack(-13.6, 2, 18, 2.2, false);
+  rack(13.6, 2, 18, 2.2, false);
+  // glowing doorway at the back, packing table and hanging lamps
+  b.box(0, 0, BACK + 0.2, 5, 9.4, 0.4, '#4c3325', {ao: 1});
+  b.box(0, 0, BACK + 0.45, 4, 8.8, 0.2, '#ffe2a0', {mat: 'neon', ao: 0.7});
+  b.box(0, 2.6, -6.4, 9, 0.4, 2.6, '#a9713f', {ao: 1});
+  for (const x of [-4, 4]) b.box(x, 0, -6.4, 0.5, 2.6, 2.2, '#7d5a3a');
+  parcel(b, -2.8, 3, -6.4, 1.5, r, 0.2);
+  parcel(b, 2.7, 3, -6.4, 1.7, r, -0.2);
+  for (const [x, z] of [[-6, 3], [6, 3], [0, -4]]) {
+    b.cyl(x, 13, z, 0.06, 0.06, 4, '#2a2430', {seg: 6});
+    b.cyl(x, 12.2, z, 0.3, 1.3, 0.9, '#c9973a', {seg: 14, ao: 1});
+    b.ball(x, 12.2, z, 0.42, '#fff0c0', {mat: 'neon', ao: 1});
+  }
+};
+
+export const ROOMS = {storeroom, livingroom, bedroom, classroom, lab, hospital, office};
 
 export const buildRoom = (name, materials) => {
   const b = new Builder();

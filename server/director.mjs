@@ -14,7 +14,7 @@ const PLACE_WORDS = [
   ['livingroom', 'home|living room|kitchen|dinner|sofa|couch|inside the house|parents|tv|family'],
   ['hospital', 'hospital|doctor|nurse|baby|sick|scanner'],
   ['lab', 'lab|laboratory|basement|machine|secret room|underground|experiment|portal|lever|robot|tunnel|vault'],
-  ['office', "office|mayor's|library|police station|desk drawer"], ['townhall', 'town hall|city hall|mayor|plaza|square|government|ceremony|courthouse'],
+  ['storeroom', 'storeroom|warehouse|attic|storage'], ['office', "office|mayor's|library|police station|desk drawer"], ['townhall', 'town hall|city hall|mayor|plaza|square|government|ceremony|courthouse'],
   ['park', 'park|forest|woods|lake|pond|trees|tree|picnic'], ['house', 'house|porch|front door|yard|garden|neighbor|neighbour|mailbox|knocked'],
   ['street', 'street|road|town|city|sidewalk|walked outside|outside|everyone'],
 ];
@@ -56,7 +56,7 @@ export const OPTIONS = {
   emotions: ['neutral', 'happy', 'sad', 'crying', 'angry', 'scared', 'shocked', 'worried', 'smug', 'laughing', 'sleepy'],
   cameras: ['push', 'pull', 'orbit', 'close', 'low', 'high', 'track', 'chase', 'crane', 'rise', 'static'],
   times: ['day', 'sunset', 'night', 'dawn'],
-  places: ['street', 'house', 'school', 'townhall', 'park', 'livingroom', 'bedroom', 'classroom', 'hospital', 'lab', 'office'],
+  places: ['street', 'house', 'school', 'townhall', 'park', 'livingroom', 'bedroom', 'classroom', 'hospital', 'lab', 'office', 'storeroom'],
 };
 const OUTDOOR = ['street', 'house', 'school', 'townhall', 'park'];
 

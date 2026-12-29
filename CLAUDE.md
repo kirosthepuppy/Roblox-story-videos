@@ -13,7 +13,7 @@ Do all of this without asking questions:
      and a last-shot cliffhanger with an `overlay` such as `PART 2?`.
    - YouTube title under 90 characters and hooky. 5-8 hashtags, first one `#shorts`.
    - Only show what the engine has: places and times in `OPTIONS` (`server/director.mjs`), actions in `src/engine/poses.js`, moods in
-     `server/audio.mjs`, hand props `file`, `phone`, `box`, `torch`, `papers` with text, name `tag`s, `glow`, and the `fx` in `stage.js`. A new prop
+     `server/audio.mjs`, hand props `file`, `phone`, `box`, `torch`, `papers` with text, `parcels` (boxes on the ground, can `shake`), name `tag`s, `glow`, and the `fx` in `stage.js`. A new prop
      or place is welcome if the story needs one, but build and check it first.
    - Family friendly. No real people, brands or existing characters.
 3. **`npm run produce -- <name> check`** (about 1-2 minutes). Read `data/review/<name>-check.jpg` and fix staging: faces visible, nobody

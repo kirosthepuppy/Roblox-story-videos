@@ -12,7 +12,7 @@ const api = async (url, method = 'GET', body) => {
   if (!r.ok || !j) throw new Error(j?.error || 'The studio did not answer. Reload the page.');
   return j;
 };
-const LABEL = {townhall: 'Town hall', livingroom: 'Living room', lab: 'Secret lab', lookup: 'Look up', power: 'Glow with power', hold: 'Hold a file', mock: 'Point and laugh', pull: 'Pull lever', shock: 'Shocked', push: 'Push in', pull_cam: 'Pull back', close: 'Close-up', low: 'Low angle', high: 'High angle', track: 'Follow', crane: 'Fly down', rise: 'Fly up', static: 'Still', dawn: 'Sunrise'};
+const LABEL = {townhall: 'Town hall', livingroom: 'Living room', lab: 'Secret lab', storeroom: 'Box storeroom', lookup: 'Look up', power: 'Glow with power', hold: 'Hold a file', mock: 'Point and laugh', pull: 'Pull lever', shock: 'Shocked', push: 'Push in', pull_cam: 'Pull back', close: 'Close-up', low: 'Low angle', high: 'High angle', track: 'Follow', crane: 'Fly down', rise: 'Fly up', static: 'Still', dawn: 'Sunrise'};
 const nice = (v, field) => (field === 'camera' && v === 'pull' ? LABEL.pull_cam : LABEL[v]) || v[0].toUpperCase() + v.slice(1);
 const mins = (s) => (s < 90 ? 'about a minute left' : `about ${Math.round(s / 60)} minutes left`);
 const ENDED = ['done', 'failed', 'cancelled'];
