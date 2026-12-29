@@ -1,0 +1,23 @@
+node_modules/
+
+# generated media
+out/
+data/
+dist/
+.models/
+*.mp4
+*.mov
+*.webm
+
+# credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+
+.DS_Store
+# stray empty file from a mistyped command
+/Terminal:
+*.log
