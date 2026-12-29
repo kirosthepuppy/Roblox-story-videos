@@ -56,3 +56,9 @@ test('segments cover every frame once', () => {
   assert.equal(s.at(-1)[1], 34 * 30 - 1);
   s.slice(1).forEach((x, i) => assert.equal(x[0], s[i][1] + 1));
 });
+test('teasers are rejected and phone-made stories end properly', async () => {
+  const {default: s} = await import('../src/episodes/color-town-part2.js');
+  const bad = {...s, id: 'x-test', shots: s.shots.map((q, i) => (i === s.shots.length - 1 ? {...q, overlay: 'PART 2?'} : q))};
+  assert.ok(validate(bad, 'x-test').some((m) => /teasers/.test(m)));
+  assert.equal(make('A boy walked home. He smiled.').shots.at(-1).overlay, 'THE END');
+});

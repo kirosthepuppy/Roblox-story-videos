@@ -44,6 +44,7 @@ export class Stage {
     this.actors = new Map();
     this.papers = new Map();
     this.parcels = [];
+    this.dogs = [];
     this.shotIndex = -1;
 
     this.sun = new THREE.DirectionalLight('#fff', 3);
@@ -148,6 +149,54 @@ export class Stage {
     return this.parcels[i];
   }
 
+  // A blocky puppy: {at: [x, z], path: [x, z], move: [0, 1], leap, do: 'jump' | 'stand', face, color}
+  dog(i) {
+    if (!this.dogs[i]) {
+      const g = new THREE.Group();
+      const fur = new THREE.MeshPhongMaterial({color: '#c98a4b', shininess: 20});
+      const dark = new THREE.MeshPhongMaterial({color: '#6b4226', shininess: 20});
+      const ink = new THREE.MeshBasicMaterial({color: '#17131a'});
+      const pink = new THREE.MeshBasicMaterial({color: '#ff7d8a'});
+      const box = (w, h, d, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+      const pivot = (x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); g.add(p); return p; };
+      box(1, 0.95, 1.8, fur, 0, 1.15, 0);
+      box(1.04, 0.5, 0.6, new THREE.MeshPhongMaterial({color: '#d9483b'}), 0, 1.4, 0.72);
+      const head = pivot(0, 1.75, 1.05);
+      box(1.15, 1.05, 0.95, fur, 0, 0.25, 0.1, head);
+      box(0.6, 0.45, 0.45, new THREE.MeshPhongMaterial({color: '#f1dcc0'}), 0, 0.02, 0.75, head);
+      box(0.26, 0.18, 0.12, ink, 0, 0.2, 1.0, head);
+      box(0.24, 0.3, 0.08, pink, 0, -0.26, 0.9, head);
+      for (const s of [-1, 1]) {
+        box(0.17, 0.26, 0.06, ink, s * 0.3, 0.42, 0.59, head);
+        box(0.3, 0.75, 0.4, dark, s * 0.68, 0.3, 0.05, head);
+      }
+      const legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([x, z]) => { const p = pivot(x * 0.32, 0.75, z * 0.65); box(0.34, 0.75, 0.34, dark, 0, -0.37, 0, p); return p; });
+      const tail = pivot(0, 1.5, -0.85);
+      box(0.24, 0.85, 0.24, dark, 0, 0.35, -0.15, tail);
+      g.userData = {head, legs, tail};
+      this.scene.add(g);
+      this.dogs[i] = g;
+    }
+    return this.dogs[i];
+  }
+
+  moveDog(d, g, t, dur, [ox, oy, oz]) {
+    const [m0, m1] = d.move || [0, 1];
+    const k = d.path ? clamp((t / dur - m0) / (m1 - m0)) : 0;
+    const going = d.path && k > 0 && k < 1;
+    const end = d.path || d.at;
+    const hop = d.do === 'jump' && !going ? Math.abs(Math.sin(t * 7)) * 0.7 : going && !d.leap ? Math.abs(Math.sin(t * 14)) * 0.22 : 0;
+    const leap = d.leap ? Math.sin(k * Math.PI) * d.leap + (1 - k) * 1.2 : 0; // out of a box, over the edge, onto the floor
+    g.position.set(ox + lerp(d.at[0], end[0], k), oy + (this.outdoor ? 0.42 : 0.1) + hop + leap, oz + lerp(d.at[1], end[1], k));
+    const way = d.path ? Math.atan2(end[0] - d.at[0], end[1] - d.at[1]) : 0;
+    g.rotation.set(going && d.leap ? (k - 0.5) * 0.7 : 0, going ? way : ((d.face || 0) * Math.PI) / 180, 0);
+    g.scale.setScalar(d.size || 1);
+    const {head, legs, tail} = g.userData;
+    tail.rotation.set(-0.5, 0, Math.sin(t * 19) * 0.65);
+    head.rotation.set(-0.12 + Math.sin(t * 3) * 0.06, Math.sin(t * 1.6) * 0.2, Math.sin(t * 2.3) * 0.14);
+    legs.forEach((l, i) => { l.rotation.x = going ? Math.sin(t * 16 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.8 : hop * (i < 2 ? -0.7 : 0.7); });
+  }
+
   setup(shot, index) {
     this.shotIndex = index;
     this.shot = shot;
@@ -209,6 +258,8 @@ export class Stage {
       return {a, ch, path, seg, len: seg.reduce((x, y) => x + y, 0), seed: i * 1.7 + (spec.seed || 0)};
     });
     this.sheets = (shot.papers || []).map((d, i) => { const m = this.paper(d, JSON.stringify(d) + i); m.visible = true; return [d, m]; });
+    this.dogs.forEach((g) => { g.visible = false; });
+    (shot.dogs || []).forEach((d, i) => { this.dog(i).visible = true; });
     this.parcels.forEach((g) => { g.visible = false; });
     (shot.parcels || []).forEach((d, i) => { const g = this.parcel(i); g.visible = true; g.userData.tape.material.color.set(d.tape || '#e8d29a'); });
     if (this.outdoor) {
@@ -311,6 +362,7 @@ export class Stage {
       m.scale.setScalar(d.scale || 1);
     }
 
+    (shot.dogs || []).forEach((d, i) => this.moveDog(d, this.dogs[i], t, dur, this.origin));
     (shot.parcels || []).forEach((d, i) => {
       const g = this.parcels[i];
       const s = d.size || 1.8;
@@ -349,7 +401,7 @@ export class Stage {
     this.sun.target.position.copy(c);
     this.sun.position.copy(c).addScaledVector(this.sunDir, 90);
     if (this.outdoor) this.fill.position.set(ox + f[0] + 3, 11, oz + f[2] + 5);
-    else if (shot.place === 'lab') { this.fill.position.set(0, 8, -1); this.fill.color.setHSL((time * 0.12) % 1, 0.6, 0.7); } else this.fill.position.set(7, 7.5, -3);
+    else if (shot.place === 'lab') { this.fill.position.set(0, 8, -1); this.fill.color.setHSL((time * 0.12) % 1, 0.6, 0.7); } else if (shot.place === 'hospital') this.fill.position.set(0, 13, 6); else this.fill.position.set(7, 7.5, -3);
     if (this.world.userData.animate) this.world.userData.animate(t, shot);
     if (this.town) this.town.userData.clouds.position.x = time * 1.6;
     this.effects(fx, t, f, shot);

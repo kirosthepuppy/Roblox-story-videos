@@ -34,7 +34,7 @@ export const Captions = ({episode}) => {
   return (
     <div style={{position: 'absolute', left: 60, right: 60, top: 1290, textAlign: 'center', fontFamily: '"Lilita One", sans-serif', transform: `scale(${0.8 + pop * 0.2})`}}>
       {speaker ? <div style={{display: 'inline-block', fontSize: 44, color: '#fff', background: '#120e18', borderRadius: 16, padding: '6px 26px', marginBottom: 14}}>{speaker.name}</div> : null}
-      <div style={{fontSize: 104, lineHeight: 1.06, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 26}}>
+      <div style={{fontSize: Math.min(104, 1440 / card.words.reduce((n, w) => n + w.w.length + 1, -1)), lineHeight: 1.06, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 26}}>
         {card.words.map((w, i) => {
           const on = t >= w.s - 0.03 && (t < (card.words[i + 1]?.s ?? Infinity) - 0.03);
           return <span key={i} style={{color: on ? '#ffe14a' : '#fff', transform: on ? 'scale(1.08) translateY(-4px)' : 'none', ...outline(20)}}>{w.w.replace(/["“”]/g, '').replace(/[.,:;]$/, '').toUpperCase()}</span>;

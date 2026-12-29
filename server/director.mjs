@@ -201,7 +201,7 @@ export const direct = ({id, title, text, narrator}) => {
     if (camera === lastCam && camera !== 'track' && camera !== 'chase') camera = wheel[(wheel.indexOf(camera) + 2) % wheel.length];
     lastCam = camera;
     const fx = [action === 'power' ? 'burst' : null, ['cheer', 'dance'].includes(action) ? 'confetti' : null, has(s, 'rain|storm') && OUTDOOR.includes(place) ? 'rain' : null, has(s, 'exploded|crashed|shook|earthquake') ? 'shake' : null, action === 'pull' && place === 'lab' ? 'machine' : null].filter(Boolean);
-    const plan = {place, time, who, action, emotion, camera, crowd: crowd || i === 0, twist, mood, fx, sfx: twist ? 'hit' : action === 'power' ? 'rise' : has(s, 'exploded|crashed') ? 'boom' : undefined, ...(last ? {hold: 1.2, overlay: 'PART 2?'} : {})};
+    const plan = {place, time, who, action, emotion, camera, crowd: crowd || i === 0, twist, mood, fx, sfx: twist ? 'hit' : action === 'power' ? 'rise' : has(s, 'exploded|crashed') ? 'boom' : undefined, ...(last ? {hold: 1.2, overlay: 'THE END'} : {})};
     return stageShot(plan, [{by: b.by, text: b.text}], i, cast);
   });
   return {id, title, narrator, cast, shots, sourceText: text, auto: true};

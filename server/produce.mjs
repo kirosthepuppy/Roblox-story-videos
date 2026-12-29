@@ -27,7 +27,17 @@ export const validate = (s, name, done = ledger()) => {
   need(title && title.length < 90, 'youtube.title must be under 90 characters');
   need(hashtags.length >= 5 && hashtags.length <= 8 && hashtags[0] === '#shorts' && hashtags.every((h) => /^#[a-z0-9]+$/i.test(h)), 'youtube.hashtags needs 5-8 tags starting with #shorts');
   need(!done.some((e) => e.name !== name && (e.title === s.title || e.youtubeTitle === title)), 'title was already used');
-  need(s.shots.at(-1).overlay, 'last shot needs an overlay hook such as PART 2?');
+  // Every episode is a complete story. The first three were made before this rule and got a Part 2 instead.
+  if (!['color-town', 'three-am-call', 'empty-box'].includes(name)) {
+    const shown = s.shots.map((q) => `${q.overlay || ''} ${q.lines.map((l) => l.text).join(' ')}`).join(' ');
+    need(!/part\s*(2|3|two|three)\b|to be continued|next (time|episode)|follow for|stay tuned/i.test(shown), 'no teasers: the story must end inside the video');
+    need(s.shots.at(-1).overlay === 'THE END', 'last shot needs overlay "THE END"');
+    need(s.ending?.length > 20, 'ending is required: one sentence on how the story is fully resolved');
+  }
+  if (name.endsWith('-part2')) {
+    need(/part 2/i.test(title), 'youtube.title must say Part 2');
+    need(done.some((e) => e.name === name.replace(/-part2$/, '')), 'part 1 is not in episodes.json');
+  }
   need(/^in this town/i.test(s.shots[0].lines[0].text), 'the story must open with "In this town"');
   s.shots.forEach((q, i) => {
     need(OPTIONS.places.includes(q.place) && OPTIONS.times.includes(q.time), `shot ${i + 1}: unknown place or time`);
@@ -96,7 +106,7 @@ const main = async () => {
   if (bad.length) throw new Error(`final scan: ${bad.join('; ')}`);
   fs.writeFileSync(path.join(ROOT, 'out', `${name}.json`), `${JSON.stringify({title: story.youtube.title, hashtags: story.youtube.hashtags}, null, 2)}\n`);
   const list = ledger().filter((e) => e.name !== name);
-  list.push({name, title: story.title, date: new Date().toISOString().slice(0, 10), premise: story.premise, twist: story.twist, youtubeTitle: story.youtube.title});
+  list.push({name, title: story.title, date: new Date().toISOString().slice(0, 10), premise: story.premise, twist: story.twist, ending: story.ending, youtubeTitle: story.youtube.title});
   fs.writeFileSync(LEDGER, `${JSON.stringify(list, null, 2)}\n`);
   console.log(`CHECKS PASSED in ${clock()}: out/${name}.mp4 (${summary}). Now look at data/review/${name}-final.jpg.`);
 };

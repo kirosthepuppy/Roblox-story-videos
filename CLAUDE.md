@@ -8,12 +8,12 @@ Do all of this without asking questions:
 
 1. **Read `episodes.json`.** The new story must have a different premise, twist and hero from every entry. No "assigned X at birth" rehashes.
 2. **Write `src/episodes/<name>.js`**, using `src/episodes/color-town.js` as the model. Required: `id` (same as the file name), `title`,
-   `narrator`, `targetSeconds: 60`, `premise`, `twist`, `youtube: {title, hashtags}`, `cast`, `shots`.
-   - Opens with "In this town", hook in the first 3 seconds, 14-16 shots, about 150-165 spoken words, a shocking twist around 65-75%,
-     and a last-shot cliffhanger with an `overlay` such as `PART 2?`.
+   `narrator`, `targetSeconds: 60`, `premise`, `twist`, `ending`, `youtube: {title, hashtags}`, `cast`, `shots`.
+   - Opens with "In this town", hook in the first 3 seconds, 14-16 shots, about 150-165 spoken words, a shocking twist around 65-80%,
+     and a real ending that resolves everything. Last shot: `overlay: 'THE END'`.
    - YouTube title under 90 characters and hooky. 5-8 hashtags, first one `#shorts`.
    - Only show what the engine has: places and times in `OPTIONS` (`server/director.mjs`), actions in `src/engine/poses.js`, moods in
-     `server/audio.mjs`, hand props `file`, `phone`, `box`, `torch`, `papers` with text, `parcels` (boxes on the ground, can `shake`), name `tag`s, `glow`, and the `fx` in `stage.js`. A new prop
+     `server/audio.mjs`, hand props `file`, `phone`, `box`, `torch`, `papers` with text, `parcels` (boxes on the ground, can `shake`), `dogs` (a puppy), name `tag`s, `glow`, and the `fx` in `stage.js`. A new prop
      or place is welcome if the story needs one, but build and check it first.
    - Family friendly. No real people, brands or existing characters.
 3. **`npm run produce -- <name> check`** (about 1-2 minutes). Read `data/review/<name>-check.jpg` and fix staging: faces visible, nobody
@@ -28,6 +28,15 @@ Do all of this without asking questions:
    If it cannot be fixed: `EPISODE FAILED: <reason>`
 
 Never print the READY line before steps 4 and 5 have both passed. Avoid other heavy work while rendering: memory is tight.
+
+## Endings (permanent rule from the user)
+
+Never end a video with "PART 2?", "Part 2", "to be continued" or any cliffhanger or teaser that asks for another part. Every episode is a
+full, complete story: the mystery is answered, the hero's problem is solved, no new threat appears in the last shot. `produce.mjs` rejects
+stories that break this. (Only the first three episodes have the old teaser; each got a finished `-part2`.)
+
+Only make a Part 2 when the user asks for one: name it `<name>-part2`, open with a one-line recap that still starts with "In this town",
+say "Part 2" in the YouTube title, and end the story completely.
 
 ## Notes
 

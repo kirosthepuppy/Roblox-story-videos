@@ -35,7 +35,8 @@ raise its idle timeout at github.com/settings/codespaces (up to 240 minutes) bef
 ## Daily episodes
 
 Open Claude Code in this Codespace and send `new episode`. It writes an original story, renders and checks it, and saves
-`out/<name>.mp4` with `out/<name>.json` (YouTube title and hashtags). Finished stories are listed in `episodes.json`.
+`out/<name>.mp4` with `out/<name>.json` (YouTube title and hashtags). Every episode is a complete story
+with a real ending. Finished stories are listed in `episodes.json`.
 
 ## Where things are
 
