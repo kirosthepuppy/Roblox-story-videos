@@ -1,0 +1,16 @@
+{
+  "name": "roblox-story-videos",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.jsx Story out/story.mp4"
+  },
+  "dependencies": {
+    "remotion": "4.0.409",
+    "@remotion/cli": "4.0.409",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "^0.170.0"
+  }
+}
