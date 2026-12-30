@@ -6,6 +6,8 @@ import esbuild from 'esbuild';
 import express from 'express';
 import {DATA, ROOT} from './compile.mjs';
 import {direct, OPTIONS, revise} from './director.mjs';
+import {queueBusy, startQueue, stopQueue, studio} from './studio.mjs';
+import * as results from './analytics.mjs';
 import colorTown from '../src/episodes/color-town.js';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -26,6 +28,7 @@ let active = null;
 let nextJob = 1;
 const pump = () => {
   if (active || !queue.length) return;
+  if (queueBusy()) { setTimeout(pump, 15000); return; } // memory is tight: let the episode queue finish first
   const job = (active = queue.shift());
   job.state = 'running';
   job.started = Date.now();
@@ -64,7 +67,7 @@ const videos = (id, ep) => ['full', 'preview'].flatMap((q) => {
 });
 
 const app = express();
-app.use(express.json({limit: '200kb'}));
+app.use(express.json({limit: '3mb'}));
 app.param('id', (req, res, next, id) => (/^[a-z0-9-]{1,60}$/.test(id) ? next() : res.status(400).json({error: 'Bad id'})));
 app.get('/api/options', (_, res) => res.json({...OPTIONS, narrators: NARRATORS}));
 app.get('/api/episodes', (_, res) => {
@@ -84,6 +87,12 @@ app.post('/api/episodes', (req, res) => {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36).replace(/-$/, '') || 'story';
   const id = `${slug}-${Date.now().toString(36)}`;
   const story = direct({id, title, text, narrator: NARRATORS[req.body.narrator] ? req.body.narrator : 'af_heart'});
+  const seconds = Number(req.body.seconds);
+  const speed = Number(req.body.speed);
+  if (seconds >= 45 && seconds <= 65) story.targetSeconds = Math.round(seconds);
+  else if (speed >= 0.9 && speed <= 1.5) story.speed = speed;
+  story.pace = 'fast';
+  if (['gold', 'cyan', 'plain'].includes(req.body.captions)) story.captions = req.body.captions;
   if (!story.shots.length) return res.status(400).json({error: 'No sentences found in that story.'});
   return res.json(view(enqueue('compile', id, {type: 'compile', story})));
 });
@@ -104,6 +113,29 @@ app.delete('/api/jobs/:id', (req, res) => {
   else if (j?.state === 'running') { j.state = 'cancelling'; if (j.kind === 'render') j.child?.send({type: 'cancel'}); else j.child?.kill(); }
   res.json(j ? view(j) : {});
 });
+const say = (fn) => async (req, res) => { try { res.json((await fn(req)) ?? {ok: true}); } catch (e) { res.status(400).json({error: e.message?.slice(0, 200) || 'That did not work.'}); } };
+app.get('/api/studio', say(studio));
+app.post('/api/queue', say((req) => { if (active) throw new Error('A video is being made. Try again when it is finished.'); return startQueue(req.body?.name); }));
+app.delete('/api/queue', say(() => { stopQueue(); }));
+app.get('/api/results', say(() => results.summary(results.load())));
+app.post('/api/results/video', say((req) => {
+  const {id, title, published, at, snapshot, curve} = req.body || {};
+  if (!/^[\w-]{11}$/.test(id || '')) throw new Error('The video ID is the 11 letters after /shorts/ in the link.');
+  const db = results.load();
+  results.upsert(db, {id, title: String(title || '').slice(0, 120), published, at, snapshot, curve});
+  results.save(db);
+  return results.summary(db);
+}));
+app.post('/api/results/channel', say((req) => { const db = results.load(); if (!results.addChannel(db, req.body)) throw new Error('Enter at least one number.'); results.save(db); return results.summary(db); }));
+app.post('/api/results/import', say((req) => {
+  const db = results.load();
+  let n = 0;
+  try { n = results.importText(db, String(req.body?.text || '')); } catch { throw new Error('That file could not be read. Use the CSV from YouTube Studio, or a JSON file exported here.'); }
+  if (!n) throw new Error('No Shorts found in that file. In Studio choose Advanced mode, Content, then Export, CSV and use "Table data".');
+  results.save(db);
+  return {imported: n, ...results.summary(db)};
+}));
+app.get('/api/results/export', (_, res) => { res.setHeader('content-disposition', 'attachment; filename="channel-results.json"'); res.json(results.load()); });
 app.get('/download/:file', (req, res) => {
   if (!/^[a-z0-9-]+\.mp4$/.test(req.params.file)) return res.status(400).end();
   return res.download(path.join(OUT, req.params.file), (e) => { if (e && !res.headersSent) res.status(404).send('Not rendered yet'); });

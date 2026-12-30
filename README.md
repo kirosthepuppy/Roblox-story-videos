@@ -6,7 +6,8 @@ Type a story on your phone and get a vertical, voiced, captioned 3D animation in
 
 1. Open the Codespace. The studio starts by itself. (Manual start: `npm start`.)
 2. Open the **Ports** tab and tap the address for port **3000**. Keep the port private: only you can open it while signed in to GitHub.
-3. Write a story and tap **Create animation**. The preview runs live on your phone.
+3. **Episodes** shows what is rendering and what is ready to download. **Results** keeps your YouTube Studio numbers.
+   To make your own video, open **Create**, write a story and tap **Create animation**. The preview runs live on your phone.
 4. Fix any scene (place, action, feeling, camera, words) and tap **Update animation**.
 5. Tap **Make Full HD MP4**, then **Download MP4** or **Save to Photos**.
 

@@ -2,16 +2,10 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Player} from '@remotion/player';
 import {H, StoryVideo, W} from '../src/StoryVideo.jsx';
+import {api} from './api.js';
+import {Episodes} from './episodes.jsx';
+import {Results} from './results.jsx';
 
-const api = async (url, method = 'GET', body) => {
-  let r;
-  try {
-    r = await fetch(url, {method, headers: body ? {'content-type': 'application/json'} : {}, body: body && JSON.stringify(body)});
-  } catch { throw new Error('Cannot reach the studio. Check that your Codespace is running.'); }
-  const j = await r.json().catch(() => null);
-  if (!r.ok || !j) throw new Error(j?.error || 'The studio did not answer. Reload the page.');
-  return j;
-};
 const LABEL = {townhall: 'Town hall', livingroom: 'Living room', lab: 'Secret lab', storeroom: 'Box storeroom', lookup: 'Look up', power: 'Glow with power', hold: 'Hold a file', mock: 'Point and laugh', pull: 'Pull lever', shock: 'Shocked', push: 'Push in', pull_cam: 'Pull back', close: 'Close-up', low: 'Low angle', high: 'High angle', track: 'Follow', crane: 'Fly down', rise: 'Fly up', static: 'Still', dawn: 'Sunrise'};
 const nice = (v, field) => (field === 'camera' && v === 'pull' ? LABEL.pull_cam : LABEL[v]) || v[0].toUpperCase() + v.slice(1);
 const mins = (s) => (s < 90 ? 'about a minute left' : `about ${Math.round(s / 60)} minutes left`);
@@ -52,9 +46,10 @@ const Job = ({job, setJob, text}) => {
   );
 };
 
-const Home = ({options, open}) => {
+const EMPTY = {title: '', text: 'In this town, ', narrator: 'af_heart', seconds: '', speed: '1.15', captions: 'gold'};
+const Maker = ({options, open}) => {
   const [list, setList] = useState([]);
-  const [form, setForm] = useState(() => { try { return JSON.parse(localStorage.draft); } catch { return {title: '', text: 'In this town, ', narrator: 'af_heart'}; } });
+  const [form, setForm] = useState(() => { try { return {...EMPTY, ...JSON.parse(localStorage.draft)}; } catch { return EMPTY; } });
   const [error, setError] = useState('');
   const [job, setJob] = useJob((j) => { localStorage.removeItem('draft'); open(j.episode); });
   const set = (k) => (e) => setForm((f) => { const n = {...f, [k]: e.target.value}; try { localStorage.draft = JSON.stringify(n); } catch {} return n; });
@@ -63,22 +58,28 @@ const Home = ({options, open}) => {
   const busy = job && !ENDED.includes(job.state);
   const create = async () => { setError(''); try { setJob(await api('/api/episodes', 'POST', form)); } catch (e) { setError(e.message); } };
   return (
-    <main>
-      <h1>In This Town Studio</h1>
+    <>
       <p>Write a story. Get a voiced 3D animation.</p>
+      <div className="two" role="group" aria-label="Opening words">{['In this world, ', 'In this town, '].map((h) => <button key={h} className={form.text.toLowerCase().startsWith(h.toLowerCase().trim()) ? 'sel' : ''} onClick={() => set('text')({target: {value: h + form.text.replace(/^in this (world|town),?\s*/i, '')}})}>{h.trim().replace(',', '')}</button>)}</div>
       <label htmlFor="text">Your story</label>
       <textarea id="text" value={form.text} onChange={set('text')} maxLength={3500} />
-      <p>{words} words, about {Math.max(1, Math.round(words / 2.7))} seconds. Put speech in quotes, like: "Run!" said Mom.</p>
+      <p>{words} words, about {Math.max(2, Math.round(words / 3.6))} seconds. A 60 second Short needs 210 to 245 words. Put speech in quotes, like: "Run!" said Mom.</p>
       <label htmlFor="title">Title</label>
       <input id="title" value={form.title} onChange={set('title')} maxLength={80} placeholder="Optional" />
       <label htmlFor="voice">Narrator voice</label>
       <select id="voice" value={form.narrator} onChange={set('narrator')}>{Object.entries(options.narrators).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <div className="grid">
+        <label>Length<select value={form.seconds} onChange={set('seconds')}><option value="">As long as it takes</option>{[45, 50, 55, 60, 65].map((n) => <option key={n} value={n}>{n} seconds</option>)}</select></label>
+        <label>Reading speed<select value={form.speed} disabled={Boolean(form.seconds)} onChange={set('speed')}><option value="1">Calm</option><option value="1.15">Lively</option><option value="1.3">Fast</option></select></label>
+        <label>Captions<select value={form.captions} onChange={set('captions')}><option value="gold">Gold highlight</option><option value="cyan">Cyan highlight</option><option value="plain">Plain white</option></select></label>
+      </div>
+      {form.seconds && (words < form.seconds * 2.9 || words > form.seconds * 4.4) ? <p>For {form.seconds} seconds, aim for about {Math.round(form.seconds * 3.7)} words. You have {words}.</p> : null}
       <button className="go" disabled={busy || words < 4} onClick={create}>Create animation</button>
       {error ? <p className="err" role="alert">{error}</p> : null}
       <Job job={job} setJob={setJob} text="Recording voices and building scenes" />
       <h2>Your videos</h2>
       {list.length ? list.map((e) => <button className="row" key={e.id} onClick={() => open(e.id)}>{e.title}<span>{e.seconds}s{e.videos.some((v) => !v.stale) ? ', MP4 ready' : ''}</span></button>) : <p>Nothing here yet. Your first animation will appear in this list.</p>}
-    </main>
+    </>
   );
 };
 
@@ -103,6 +104,15 @@ const Save = ({v}) => {
     </div>
   );
 };
+
+const TABS = [['', 'Episodes'], ['make', 'Create'], ['results', 'Results']];
+const Home = ({options, tab}) => (
+  <main>
+    <h1>In This Town Studio</h1>
+    <nav className="tabs">{TABS.map(([k, n]) => <a key={k} href={`#${k}`} aria-current={tab === k ? 'page' : undefined}>{n}</a>)}</nav>
+    {tab === 'make' ? <Maker options={options} open={(x) => { location.hash = x; }} /> : tab === 'results' ? <Results /> : <Episodes Save={Save} />}
+  </main>
+);
 
 const Pick = ({name, value, list, field, onChange}) => <label>{name}<select value={value} onChange={(e) => onChange(field, e.target.value)}>{list.map((v) => <option key={v} value={v}>{nice(v, field)}</option>)}</select></label>;
 
@@ -134,6 +144,7 @@ const Episode = ({id, options, back}) => {
       {ep.videos.map((v) => <Save key={v.file + v.mb} v={v} />)}
       {busy(render) ? <><Job job={render} setJob={setRender} text="Rendering your MP4" /><p>You can lock your phone. Keep the Codespace running and come back later.</p></> : (
         <><Job job={render} setJob={setRender} />
+          {render?.state === 'failed' ? <button onClick={start(render.quality)}>Try again</button> : null}
           <button className="go" onClick={start('full')}>Make Full HD MP4</button>
           <button onClick={start('preview')}>Make quick draft MP4</button></>
       )}
@@ -171,7 +182,7 @@ const App = () => {
     return () => removeEventListener('hashchange', f);
   }, []);
   if (!options) return <main><h1>In This Town Studio</h1><p className={error ? 'err' : ''}>{error || 'Loading…'}</p></main>;
-  return id ? <Episode key={id} id={id} options={options} back={() => { location.hash = ''; }} /> : <Home options={options} open={(x) => { location.hash = x; }} />;
+  return TABS.some(([k]) => k === id) ? <Home options={options} tab={id} /> : <Episode key={id} id={id} options={options} back={() => { location.hash = 'make'; }} />;
 };
 
 createRoot(document.getElementById('root')).render(<App />);

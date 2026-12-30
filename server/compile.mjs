@@ -55,7 +55,7 @@ export const compile = async (story, onProgress = () => {}) => {
   fs.mkdirSync(dir, {recursive: true});
   const total = story.shots.reduce((n, s) => n + s.lines.length, 0);
   let done = 0;
-  const fast = story.format === 2; // ~230 words a minute, no dead air (see server/story.mjs)
+  const fast = story.format === 2 || story.pace === 'fast'; // ~230 words a minute, no dead air (see server/story.mjs)
   // voiced lines are cached on disk, so editing a scene never re-voices the whole story
   const clipDir = path.join(DATA, '.voices');
   fs.mkdirSync(clipDir, {recursive: true});
@@ -94,8 +94,8 @@ export const compile = async (story, onProgress = () => {}) => {
   const chars = story.shots.reduce((n, s) => n + s.lines.reduce((m, l) => m + l.text.length + 4, 0), 0);
   const log = (m) => { if (fast) console.log(m); };
   const pick = (v) => Math.round(Math.max(0.88, Math.min(fast ? 1.5 : 1.22, v)) * 50) / 50;
-  let speed = story.targetSeconds ? pick(chars / 15.5 / (story.targetSeconds - pads)) : 1.05;
-  if (fast) { // find the reading speed on a quarter of the lines, then voice everything once
+  let speed = story.targetSeconds ? pick(chars / 15.5 / (story.targetSeconds - pads)) : story.speed || (fast ? 1.15 : 1.05);
+  if (fast && story.targetSeconds) { // find the reading speed on a quarter of the lines, then voice everything once
     const all = story.shots.flatMap((q) => q.lines);
     const some = all.filter((_, i) => i % 4 === 1);
     const size = (l) => l.text.length + 4;
@@ -151,7 +151,7 @@ export const compile = async (story, onProgress = () => {}) => {
   await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, 'audio.wav'), ...norm, '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', path.join(dir, 'audio.m4a')]);
   await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, 'audio.wav'), ...norm, path.join(dir, 'final.wav')]);
   fs.renameSync(path.join(dir, 'final.wav'), path.join(dir, 'audio.wav'));
-  const episode = {id: story.id, title: story.title, narrator: story.narrator, cast: story.cast, shots, durationInFrames: frames, version: Date.now()};
+  const episode = {id: story.id, title: story.title, narrator: story.narrator, cast: story.cast, shots, captions: story.captions, durationInFrames: frames, version: Date.now()};
   fs.writeFileSync(path.join(dir, 'story.json'), JSON.stringify(story));
   fs.writeFileSync(path.join(dir, 'episode.json'), JSON.stringify(episode));
   return episode;

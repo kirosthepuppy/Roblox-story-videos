@@ -9,6 +9,9 @@ dist/
 *.mov
 *.webm
 
+# private notes and channel numbers: this repository is public
+research/
+
 # credentials
 .env
 .env.*

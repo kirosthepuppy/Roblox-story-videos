@@ -7,7 +7,8 @@ Vertical 60s blocky R6-style 3D stories (Three.js + Remotion, rendered in softwa
 Do all of this without asking questions:
 
 1. **Read `episodes.json` and `story-queue.json`.** Take the first queued idea whose `id` is not used as a `from` in the ledger and whose hook and
-   theme fit the rotation below. When the queue is used up, invent one. Every story needs a different premise, twist and hero from every entry.
+   theme fit the rotation below. When the queue is used up, invent one. If
+   `data/learned.json` lists winners, prefer them. Every story needs a different premise, twist and hero from every entry.
 2. **Write `src/episodes/<name>.js`**, using `src/episodes/promise-threads.js` as the model (`shadow-ahead.js` is a second one). The rules come from
    `research/claude-master-prompt.md` and are enforced by `server/story.mjs`; `npm run produce -- <name> rules` checks them instantly.
    - Required: `id` (same as the file name), `format: 2`, `title`, `narrator`, `targetSeconds: 60`, `hook` (`world` or `town`), `theme`, `premise`,
@@ -50,7 +51,15 @@ stories that break this. (Only the first three episodes have the old teaser; eac
 Only make a Part 2 when the user asks for one: name it `<name>-part2`, open with a one-line recap that still starts with "In this town" or "In this world",
 say "Part 2" in the YouTube title, and end the story completely.
 
+## Phone app (port 3000, keep it private)
+
+Tabs: Episodes (queue progress, retry, download, score, copy title), Create (the user's own stories), Results (YouTube Studio numbers).
+`server/studio.mjs` reads the queue; `server/analytics.mjs` stores results in `data/analytics.json` and writes proven winners (10+ Shorts per variant)
+to `data/learned.json`. Numbers are only typed in or imported from the user's own Studio. Unknown numbers stay empty (pending), never zero.
+
 ## Notes
+
+- **The repository is public.** `research/` and `data/` hold the user's name and channel numbers: they are ignored by Git and must stay that way.
 
 - `npm test` checks the parser, the assets and every episode file.
 - Never commit API keys, `out/`, `data/` or models.
