@@ -23,7 +23,7 @@ export const queueState = () => {
     const started = run.includes(`== ${name}, try`);
     const pct = started ? Number(part.split('\n== ')[0].match(/\] (\d+)%/g)?.at(-1)?.match(/(\d+)%/)?.[1] || 0) : 0;
     const state = run.includes(`QUEUE OK ${name}`) ? 'done' : run.includes(`QUEUE FAILED ${name}`) ? 'failed' : !busy ? 'stopped' : started ? 'running' : 'queued';
-    return {name, state, progress: state === 'done' ? 1 : pct / 100, error: ['failed', 'stopped'].includes(state) ? part.match(/CHECKS FAILED: (.*)/)?.[1]?.slice(0, 300) || (state === 'stopped' ? 'The Codespace stopped. Tap Resume to carry on where it left off.' : 'Rendering failed.') : null};
+    return {name, state, progress: state === 'done' ? 1 : pct / 100, error: ['failed', 'stopped'].includes(state) ? part.match(/CHECKS FAILED: (.*)/)?.[1]?.slice(0, 300) || (state === 'stopped' ? 'It stopped before it was finished. Tap Resume to carry on where it left off.' : 'Rendering failed.') : null};
   });
   return {busy, list, log: tail(5000).split('\n').filter((l) => l.trim() && !/^\s+at /.test(l)).slice(-25).join('\n')};
 };
@@ -35,7 +35,11 @@ export const startQueue = (name) => new Promise((resolve, reject) => {
 });
 export const stopQueue = () => { // only ever stops the render queue that owns the lock
   if (!queueBusy()) return;
-  for (const pid of execFileSync('pgrep', ['-f', '^bash server/queue.sh'], {encoding: 'utf8'}).split('\n').filter(Boolean)) { try { process.kill(-Number(pid), 'SIGTERM'); } catch { /* already gone */ } }
+  // the queue and everything below it: a graceful signal to the renderer alone can take minutes
+  const rows = execFileSync('ps', ['-eo', 'pid=,ppid=,args='], {encoding: 'utf8', maxBuffer: 1 << 26}).split('\n').map((l) => l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter(Boolean);
+  const kill = new Set(rows.filter((r) => /^bash server\/queue\.sh /.test(r[3])).map((r) => r[1]));
+  for (let n = -1; n !== kill.size;) { n = kill.size; rows.forEach((r) => { if (kill.has(r[2])) kill.add(r[1]); }); }
+  for (const pid of kill) { try { process.kill(Number(pid), 'SIGKILL'); } catch { /* already gone */ } }
 };
 
 const cache = new Map();

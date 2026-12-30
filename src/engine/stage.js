@@ -25,6 +25,9 @@ const INDOOR = {
   lab: {key: '#eaf0ff', amb: '#b9c6ee', i: 3.6, a: 2.5},
   hospital: {key: '#ffffff', amb: '#e8f6ff', i: 2.1, a: 1.5},
   storeroom: {key: '#ffe0b0', amb: '#d8c4e6', i: 2.7, a: 1.75},
+  shop: {key: '#ffe6bd', amb: '#ffeed6', i: 2.4, a: 1.45},
+  cafeteria: {key: '#ffffff', amb: '#f0fff8', i: 2.1, a: 1.45},
+  kitchen: {key: '#fff0d2', amb: '#fff3e2', i: 2.2, a: 1.4},
   office: {key: '#ffd9a0', amb: '#d9b8a0', i: 2.2, a: 1.15},
 };
 
@@ -428,7 +431,7 @@ export class Stage {
   }
 
   effects(fx, t, f, shot) {
-    const kind = ['confetti', 'burst', 'rain', 'sparks', 'fireflies', 'machine'].find((k) => fx.includes(k));
+    const kind = ['confetti', 'burst', 'rain', 'snow', 'sparks', 'fireflies', 'machine'].find((k) => fx.includes(k));
     this.bits.visible = Boolean(kind);
     this.ring.visible = kind === 'burst' || kind === 'machine';
     if (!kind) return;
@@ -440,13 +443,16 @@ export class Stage {
     const s = new THREE.Vector3();
     const t0 = kind === 'machine' ? t - 0.85 : t;
     const c = new THREE.Color();
-    const plain = kind === 'rain' ? '#a9c6ff' : kind === 'fireflies' ? '#ffe98a' : kind === 'sparks' ? '#ffd27a' : null;
+    const plain = kind === 'rain' ? '#a9c6ff' : kind === 'snow' ? '#ffffff' : kind === 'fireflies' ? '#ffe98a' : kind === 'sparks' ? '#ffd27a' : null;
     this.seeds.forEach(([a, b, u, v, w], i) => {
       let size = 0.16 + w * 0.16;
       if (kind === 'rain') {
         p.set(f[0] + (a - 0.5) * 50, 24 - ((t * 46 + b * 24) % 24), f[2] + (u - 0.5) * 46);
         const near = Math.hypot(ox + p.x - this.camera.position.x, oz + p.z - this.camera.position.z) < 6; // no giant drops on the lens
         s.set(near ? 0 : 0.035, near ? 0 : 1.3, near ? 0 : 0.035);
+      } else if (kind === 'snow') {
+        p.set(f[0] + (a - 0.5) * 44 + Math.sin(t * 1.3 + b * 9) * 1.2, 22 - ((t * (3 + w * 2) + b * 22) % 22), f[2] + (u - 0.5) * 40);
+        s.setScalar(0.1 + w * 0.12);
       } else if (kind === 'fireflies') {
         p.set(f[0] + (a - 0.5) * 30 + Math.sin(t + b * 9), 1 + b * 8 + Math.sin(t * 1.4 + a * 9) * 0.6, f[2] + (u - 0.5) * 20);
         s.setScalar(i < 60 ? 0.12 * (0.5 + 0.5 * Math.sin(t * 3 + a * 20)) : 0);

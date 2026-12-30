@@ -24,7 +24,8 @@ Do all of this without asking questions:
    - Only show what the engine has: places and times in `OPTIONS` (`server/director.mjs`), actions in `src/engine/poses.js`, cameras in
      `src/engine/camera.js`, moods and `sfx` in `server/audio.mjs` (`sfx: ['whoosh', ['thunder', 0.5]]` = halfway through the shot), hand props `file`, `phone`,
      `box`, `torch`, `papers` with text, `parcels`, `dogs`, `threads` (glowing ropes), `vehicles` (a truck), `balls`, actors with `shadow: true` (a living
-     shadow), name `tag`s, `glow`, and the `fx` in `stage.js`. A new prop or place is welcome if the story needs one, but build and check it first.
+     shadow), name `tag`s, `glow`, and the `fx` in `stage.js` (`rain`, `snow`, `confetti`...).
+     The `bridge` is 6 wide: keep actors within x -2 to 2. Optional `captions: 'cyan'` or `'plain'` changes the highlight. A new prop or place is welcome if the story needs one, but build and check it first.
    - Family friendly. No real people, brands or existing characters.
 3. **`npm run produce -- <name> check`** (about 3-4 minutes the first time, run it detached with a log). It prints the score, the
    real beat times, words per minute and a listening check (a speech recogniser transcribes the finished sound: aim for 95%+ understood). Fix every `TIMING`

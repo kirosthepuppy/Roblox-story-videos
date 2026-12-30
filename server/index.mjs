@@ -69,7 +69,7 @@ const videos = (id, ep) => ['full', 'preview'].flatMap((q) => {
 const app = express();
 app.use(express.json({limit: '3mb'}));
 app.param('id', (req, res, next, id) => (/^[a-z0-9-]{1,60}$/.test(id) ? next() : res.status(400).json({error: 'Bad id'})));
-app.get('/api/options', (_, res) => res.json({...OPTIONS, narrators: NARRATORS}));
+app.get('/api/options', (_, res) => res.json({...OPTIONS, places: OPTIONS.places.filter((p) => p !== 'bridge'), narrators: NARRATORS}));
 app.get('/api/episodes', (_, res) => {
   const list = fs.readdirSync(DATA, {withFileTypes: true}).filter((d) => d.isDirectory() && !d.name.startsWith('.')).map((d) => read(d.name, 'episode.json')).filter(Boolean)
     .sort((a, b) => b.version - a.version).map((e) => ({id: e.id, title: e.title, seconds: Math.round(e.durationInFrames / 30), videos: videos(e.id, e)}));

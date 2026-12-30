@@ -26,6 +26,9 @@ export const MOVES = {
   rise: (f, p, o) => ({pos: polar(f, lerp(0, o.a ?? 0.4, p), lerp(o.d ?? 12, o.d2 ?? 60, p), lerp(1, o.h ?? 34, p))}),
 };
 
+// The names used in the production plan, for writers who prefer them.
+Object.assign(MOVES, {establishing_push: MOVES.crane, wide_pan: MOVES.pan, medium_follow: MOVES.track, closeup_dolly: MOVES.close, over_shoulder: MOVES.shoulder, dramatic_orbit: MOVES.orbit, reaction_snap: MOVES.snap, pov_tilt: MOVES.low});
+
 export const cameraAt = (cam, focus, p, t, shake) => {
   const move = MOVES[cam.move] || MOVES.push;
   const e = cam.linear ? p : ease(p);

@@ -20,7 +20,7 @@ export const Episodes = ({Save}) => {
   return (
     <>
       {error ? <p className="err" role="alert">{error}</p> : null}
-      {queue.list.filter((q) => queue.busy || q.state !== 'done').map((q) => (
+      {queue.list.filter((q) => (queue.busy ? true : q.state !== 'done' && !d.episodes.find((e) => e.name === q.name)?.mb)).map((q) => (
         <div className="job" key={q.name} role="status">
           <strong>{WORD[q.state]}: {d.episodes.find((e) => e.name === q.name)?.title || q.name}</strong>
           {q.state === 'running' ? <><div className="bar"><i style={{width: `${Math.max(3, q.progress * 100)}%`}} /></div><p>{Math.round(q.progress * 100)}%. You can lock your phone. The Codespace must stay awake.</p></> : null}

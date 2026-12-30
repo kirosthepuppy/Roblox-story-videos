@@ -9,13 +9,15 @@ const firstOf = (s, table) => { // the keyword that appears earliest wins
 };
 
 const PLACE_WORDS = [
+  ['cafeteria', 'cafeteria|canteen|lunch|lunchroom'], ['shop', 'bakery|baker|shop|store|bread'], ['kitchen', 'kitchen|dinner|breakfast|fridge'],
+  ['forest', 'forest|woods|campfire'], ['crosswalk', 'crosswalk|crossing'],
   ['classroom', 'class|classroom|teacher|desk|lesson|exam|homework'], ['school', 'school|playground|principal|bus'],
   ['bedroom', 'bedroom|bed|slept|sleep|asleep|woke|wakes|dream|dreamed|midnight|closet'],
-  ['livingroom', 'home|living room|kitchen|dinner|sofa|couch|inside the house|parents|tv|family'],
+  ['livingroom', 'home|living room|sofa|couch|inside the house|parents|tv|family'],
   ['hospital', 'hospital|doctor|nurse|baby|sick|scanner'],
   ['lab', 'lab|laboratory|basement|machine|secret room|underground|experiment|portal|lever|robot|tunnel|vault'],
   ['storeroom', 'storeroom|warehouse|attic|storage'], ['office', "office|mayor's|library|police station|desk drawer"], ['townhall', 'town hall|city hall|mayor|plaza|square|government|ceremony|courthouse'],
-  ['park', 'park|forest|woods|lake|pond|trees|tree|picnic'], ['house', 'house|porch|front door|yard|garden|neighbor|neighbour|mailbox|knocked'],
+  ['park', 'park|bridge|river|lake|pond|trees|tree|picnic'], ['house', 'house|porch|front door|yard|garden|neighbor|neighbour|mailbox|knocked'],
   ['street', 'street|road|town|city|sidewalk|walked outside|outside|everyone'],
 ];
 // "ran out of her bedroom and into the park" is set in the park
@@ -56,9 +58,9 @@ export const OPTIONS = {
   emotions: ['neutral', 'happy', 'sad', 'crying', 'angry', 'scared', 'shocked', 'worried', 'smug', 'laughing', 'sleepy'],
   cameras: ['push', 'pull', 'orbit', 'close', 'low', 'high', 'track', 'chase', 'crane', 'rise', 'snap', 'pan', 'static'],
   times: ['day', 'sunset', 'night', 'dawn'],
-  places: ['street', 'house', 'school', 'townhall', 'park', 'livingroom', 'bedroom', 'classroom', 'hospital', 'lab', 'office', 'storeroom', 'bridge', 'crosswalk'],
+  places: ['street', 'house', 'school', 'townhall', 'park', 'livingroom', 'bedroom', 'classroom', 'hospital', 'lab', 'office', 'storeroom', 'bridge', 'crosswalk', 'forest', 'shop', 'cafeteria', 'kitchen'],
 };
-const OUTDOOR = ['street', 'house', 'school', 'townhall', 'park'];
+const OUTDOOR = ['street', 'house', 'school', 'townhall', 'park', 'forest', 'crosswalk', 'bridge'];
 
 // `plan` is the small, phone-editable description of a shot; stageShot expands it into full blocking.
 export const stageShot = (plan, lines, i, cast) => {
@@ -200,7 +202,7 @@ export const direct = ({id, title, text, narrator}) => {
     let camera = i === 0 ? 'crane' : ['run', 'walk', 'sneak'].includes(action) ? (action === 'run' ? 'chase' : 'track') : twist ? 'push' : wheel[(i * 3 + b.text.length) % wheel.length];
     if (camera === lastCam && camera !== 'track' && camera !== 'chase') camera = wheel[(wheel.indexOf(camera) + 2) % wheel.length];
     lastCam = camera;
-    const fx = [action === 'power' ? 'burst' : null, ['cheer', 'dance'].includes(action) ? 'confetti' : null, has(s, 'rain|storm') && OUTDOOR.includes(place) ? 'rain' : null, has(s, 'exploded|crashed|shook|earthquake') ? 'shake' : null, action === 'pull' && place === 'lab' ? 'machine' : null].filter(Boolean);
+    const fx = [action === 'power' ? 'burst' : null, ['cheer', 'dance'].includes(action) ? 'confetti' : null, has(s, 'rain|storm') && OUTDOOR.includes(place) ? 'rain' : has(s, 'snow|snowed|blizzard') && OUTDOOR.includes(place) ? 'snow' : null, has(s, 'exploded|crashed|shook|earthquake') ? 'shake' : null, action === 'pull' && place === 'lab' ? 'machine' : null].filter(Boolean);
     const plan = {place, time, who, action, emotion, camera, crowd: crowd || i === 0, twist, mood, fx, sfx: twist ? 'hit' : action === 'power' ? 'rise' : has(s, 'exploded|crashed') ? 'boom' : undefined, ...(last ? {hold: 1.2, overlay: 'THE END'} : {})};
     return stageShot(plan, [{by: b.by, text: b.text}], i, cast);
   });

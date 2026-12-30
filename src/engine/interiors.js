@@ -289,7 +289,70 @@ const storeroom = (b, g, r) => {
   }
 };
 
-export const ROOMS = {storeroom, livingroom, bedroom, classroom, lab, hospital, office};
+// A bakery / corner shop: counter and shelves behind the actors, window on the side.
+const shop = (b, g, r) => {
+  shell(b, '#f0d6a8', '#b9764a', {tiles: true, trim: '#8a4f32'});
+  b.box(0, 0, -6.2, 16, 3.3, 2.6, '#a9623a');
+  b.box(0, 3.3, -6.2, 16.6, 0.35, 3.1, '#f6ead2', {ao: 1});
+  for (let i = 0; i < 7; i++) b.box(-6.6 + i * 2.2, 0.6, -4.86, 1.7, 2.1, 0.1, i % 2 ? '#c98a5a' : '#d9a06c', {ao: 1});
+  for (const y of [5.4, 8, 10.6]) {
+    b.box(0, y, -10, 15, 0.3, 1.9, '#8a5a36', {ao: 1});
+    for (let q = -6.8; q < 7; q += 1.35) { const k = r(); if (k > 0.12) { if (k > 0.55) b.ball(q, y + 0.62, -9.9, 0.55, ['#d9974e', '#c57f3a', '#e6b36a'][Math.floor(r() * 3)], {sy: 0.7, detail: 2, ao: 0.8}); else b.box(q, y + 0.3, -9.9, 0.95, 0.75, 1.2, ['#e8b56e', '#d08a45', '#f2d9a0'][Math.floor(r() * 3)], {ao: 0.8}); } }
+  }
+  b.box(5.2, 3.65, -6, 2.1, 1.3, 1.5, '#33404d', {ao: 1});
+  b.box(5.2, 4.95, -6.1, 1.3, 0.8, 0.2, '#9fe0ff', {mat: 'neon', ao: 1});
+  for (let i = 0; i < 3; i++) b.cyl(-5.4 + i * 1.5, 3.65, -6, 0.6, 0.5, 0.35, '#ffffff', {ao: 1});
+  for (let i = 0; i < 3; i++) b.ball(-5.4 + i * 1.5, 4.3, -6, 0.5, ['#ff9ec0', '#8a5a36', '#ffe08a'][i], {sy: 0.6, detail: 2, ao: 0.9});
+  const sign = signMesh('FRESH BREAD', 7, 1.7, '#8a3f2a', '#ffe9b8');
+  sign.position.set(0, 13.6, BACK + 0.4);
+  g.add(sign);
+  win(b, -12, 5, 3.6, 6, '#c4473f');
+  win(b, 12, 5, 3.6, 6, '#c4473f');
+  for (const x of [-7, 7]) { b.cyl(x, 12.6, 1, 0.06, 0.06, 4.4, '#4a3a2c', {seg: 6}); b.cyl(x, 11.6, 1, 0.3, 1.4, 1, '#c4473f', {seg: 14, ao: 1}); b.ball(x, 11.6, 1, 0.45, '#fff0c0', {mat: 'neon', ao: 1}); }
+};
+
+const cafeteria = (b, g, r) => {
+  shell(b, '#bfe0d2', '#d9d3c5', {tiles: true, trim: '#3f8f7a'});
+  b.box(0, 0, -8.6, 18, 3.4, 2.6, '#e9eef0');
+  b.box(0, 3.4, -8.6, 18.4, 0.3, 3, '#aab4bd', {ao: 1});
+  b.box(0, 5.6, -7.6, 18, 0.14, 1.4, '#cfe9f5', {ao: 1});
+  for (const x of [-8.6, 0, 8.6]) b.cyl(x, 3.6, -7.6, 0.1, 0.1, 2.1, '#8c98a3', {seg: 6});
+  for (let i = 0; i < 8; i++) b.box(-7.6 + i * 2.15, 3.7, -8.6, 1.7, 0.4, 1.7, ['#e0823f', '#5fb36a', '#f2c94c', '#d9594c'][i % 4], {ao: 1});
+  const sign = signMesh('TODAY: PIZZA', 9, 2.2, '#2f6048', '#ffffff');
+  sign.position.set(0, 10.4, BACK + 0.35);
+  g.add(sign);
+  for (const x of [-9.6, 9.6]) for (const z of [-2, 5]) {
+    b.box(x, 2.5, z, 7, 0.35, 2.8, '#f2b632', {ao: 1});
+    b.box(x, 0, z, 0.8, 2.5, 1.4, '#6c7480');
+    for (const s of [-1, 1]) { b.box(x, 1.4, z + s * 2.3, 6.4, 0.3, 1.1, '#3f78c4', {ao: 1}); for (const e of [-2.4, 2.4]) b.box(x + e, 0, z + s * 2.3, 0.3, 1.4, 0.8, '#6c7480', {ao: 1}); }
+    for (const e of [-1.8, 1.4]) { b.box(x + e, 2.85, z, 1.7, 0.14, 1.2, '#d9594c', {ao: 1}); b.box(x + e - 0.3, 3, z, 0.6, 0.3 + r() * 0.3, 0.6, '#ffe08a', {ao: 1}); }
+  }
+  for (const x of [-6, 6]) b.box(x, H - 0.4, 4, 2, 0.3, 9, '#fffbe8', {mat: 'neon', ao: 1});
+};
+
+const kitchen = (b, g, r) => {
+  shell(b, '#f3e2c0', '#c99a66', {tiles: true});
+  win(b, 0, 6, 5.4, 5, '#4f9ed0');
+  for (const s of [-1, 1]) {
+    b.box(s * 7.6, 0, -9.4, 8.6, 3.3, 3, '#5a90a8');
+    b.box(s * 7.6, 3.3, -9.3, 8.9, 0.3, 3.3, '#f6f2ea', {ao: 1});
+    b.box(s * 7.8, 8.4, -10, 7.6, 3.8, 1.8, '#5a90a8', {ao: 0.9});
+    for (const q of [-2.8, 0, 2.8]) { b.box(s * 7.6 + q, 0.5, -7.86, 2.4, 2.4, 0.1, '#6aa3bc', {ao: 1}); b.box(s * 7.8 + q * 0.85, 8.7, -9.06, 2, 3.1, 0.1, '#6aa3bc', {ao: 1}); }
+  }
+  b.box(0, 0, -9.4, 5, 3.4, 3, '#e9eef0');
+  b.box(0, 0.7, -7.86, 3.6, 1.8, 0.1, '#33404d', {ao: 1});
+  for (const x of [-1.1, 1.1]) b.cyl(x, 3.4, -9.3, 0.8, 0.8, 0.1, '#33404d', {ao: 1});
+  b.cyl(-1.1, 3.5, -9.3, 0.8, 0.75, 1, '#d9594c');
+  b.box(12.6, 0, -9, 4, 9.6, 3.4, '#e9eef0');
+  b.box(10.95, 5.4, -7.24, 0.2, 2.6, 0.2, '#8c98a3', {ao: 1});
+  for (let i = 0; i < 4; i++) b.box(-10 + i * 1.3, 3.6, -9.6, 0.8, 1 + r(), 0.8, ['#d9594c', '#f2c94c', '#5fb36a', '#ffffff'][i], {ao: 1});
+  b.box(-10.5, 2.7, 3, 6, 0.35, 5, '#a9713f', {ao: 1});
+  b.box(-10.5, 0, 3, 1, 2.7, 1, '#8a5a36');
+  b.cyl(-10.5, 3.05, 3, 1, 0.7, 0.7, '#7cc4d6');
+  for (let i = 0; i < 4; i++) b.ball(-10.8 + (i % 2) * 0.7, 3.8, 2.7 + (i >> 1) * 0.6, 0.36, ['#e0402f', '#7ec850', '#ffb432', '#e0402f'][i], {detail: 2, ao: 1});
+};
+
+export const ROOMS = {shop, cafeteria, kitchen, storeroom, livingroom, bedroom, classroom, lab, hospital, office};
 
 export const buildRoom = (name, materials) => {
   const b = new Builder();

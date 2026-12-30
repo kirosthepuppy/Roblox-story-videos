@@ -62,7 +62,29 @@ const bridge = (b, g, r) => {
   };
 };
 
-export const SETS = {bridge};
+// A clearing in the woods with a campfire ring and a path.
+const forest = (b, g, r) => {
+  b.box(0, -1, 0, 700, 1, 500, '#5a9a4a', flat);
+  for (let i = 0; i < 130; i++) b.box((r() - 0.5) * 120, 0.01, (r() - 0.7) * 90, 3 + r() * 7, 0.03, 3 + r() * 6, r() > 0.5 ? '#62a451' : '#4f8c42', flat);
+  for (let i = 0; i < 16; i++) b.box(Math.sin(i * 0.5) * 2.4, 0.03, 14 - i * 4, 5.4, 0.04, 4.6, '#c9a878', flat);
+  for (let i = 0; i < 120; i++) {
+    const a = r() * Math.PI * 2;
+    const d = 13 + r() * 62;
+    const x = Math.cos(a) * d;
+    const z = -10 + Math.sin(a) * d;
+    if (z > -3 && Math.abs(x) < 17) continue; // keep the camera side open
+    if (Math.abs(x) < 4 && z > -34) continue;
+    (i % 4 ? pine : tree)(b, x, z, 0.95 + r() * 0.9, r);
+  }
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; b.ball(6.6 + Math.cos(a) * 1.5, 0.15, -5 + Math.sin(a) * 1.5, 0.42, '#8b8f96', {ao: 0.8}); }
+  for (let i = 0; i < 3; i++) b.cyl(6.6, 0.2, -5, 0.16, 0.16, 2.2, '#6b482c', {rx: Math.PI / 2 - 0.2, ry: i * 1.05, seg: 7, ao: 1});
+  b.cyl(-6.6, 0.1, -4, 0.7, 0.7, 4.6, '#7a5334', {rz: Math.PI / 2, seg: 10});
+  for (const [x, z] of [[-9, -8], [9.5, -10], [-5, -12], [11, -2], [-11, 0]]) bush(b, x, z, r);
+  for (let i = 0; i < 14; i++) { const x = (r() - 0.5) * 24; const z = -4 - r() * 9; b.cyl(x, 0, z, 0.1, 0.13, 0.45, '#f3e6cf', {seg: 7, ao: 1}); b.ball(x, 0.5, z, 0.3, r() > 0.5 ? '#d9483b' : '#e8a23f', {sy: 0.6, ao: 1}); }
+  hills(b, r);
+};
+
+export const SETS = {bridge, forest};
 export const buildSet = (name, materials) => {
   const b = new Builder();
   const g = new THREE.Group();

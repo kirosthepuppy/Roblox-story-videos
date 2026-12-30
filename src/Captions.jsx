@@ -37,7 +37,7 @@ export const Captions = ({episode}) => {
       <div style={{fontSize: Math.min(100, 1330 / card.words.reduce((n, w) => n + w.w.length + 1, -1)), lineHeight: 1.06, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 24, whiteSpace: 'nowrap'}}>
         {card.words.map((w, i) => {
           const on = t >= w.s - 0.03 && (t < (card.words[i + 1]?.s ?? Infinity) - 0.03);
-          return <span key={i} style={{color: on ? '#ffe14a' : '#fff', transform: on ? 'scale(1.08) translateY(-4px)' : 'none', ...outline(18), textShadow: '0 8px 0 rgba(10,8,18,.55)'}}>{w.w.replace(/["“”]/g, '').replace(/[.,:;]$/, '').toUpperCase()}</span>;
+          return <span key={i} style={{color: on ? {cyan: '#5ff0ff', plain: '#fff'}[episode.captions] || '#ffe14a' : '#fff', transform: on ? 'scale(1.08) translateY(-4px)' : 'none', ...outline(18), textShadow: '0 8px 0 rgba(10,8,18,.55)'}}>{w.w.replace(/["“”]/g, '').replace(/[.,:;]$/, '').toUpperCase()}</span>;
         })}
       </div>
     </div>

@@ -19,6 +19,11 @@ test('every spoken word survives, dialogue is attributed, places follow the stor
   assert.equal(s.shots[2].place, 'park');
   assert.equal(s.shots[2].plan.action, 'run');
 });
+test('new places and snow are recognised', () => {
+  const s = make('A boy worked in the bakery. He walked to the bridge. It snowed in the forest. He ate lunch in the cafeteria.');
+  assert.deepEqual(s.shots.map((x) => x.place), ['shop', 'park', 'forest', 'cafeteria']);
+  assert.ok(s.shots[2].fx.includes('snow'));
+});
 test('script style dialogue works', () => {
   const s = make('A boy walked home.\nMayor: Stop right there!');
   assert.equal(s.shots[1].lines[0].by, 'mayor');
