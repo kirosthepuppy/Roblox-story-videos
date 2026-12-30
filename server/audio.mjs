@@ -12,6 +12,7 @@ const MOODS = {
   dark: {ch: [[33, 57, 60, 64], [33, 56, 60, 63], [32, 56, 59, 64], [33, 57, 60, 63]], arp: 0.15, pad: 0.85, kick: 0.35},
   epic: {ch: [[45, 60, 64, 69], [41, 60, 65, 69], [48, 64, 67, 72], [43, 62, 67, 74]], arp: 0.8, pad: 0.8, kick: 1},
 };
+MOODS.hush = {ch: [[45, 60, 64, 69], [41, 60, 65, 69]], arp: 0, pad: 0.22, kick: 0}; // near silence before a turning point
 export const MOOD_NAMES = Object.keys(MOODS);
 
 let seed = 1;
@@ -25,11 +26,20 @@ const add = (out, t0, dur, fn, pan = 0) => {
   for (let i = a; i < n; i++) { const v = fn((i - a) / SR); out[0][i] += v * l; out[1][i] += v * r; }
 };
 
-const FX = {
+export const FX = {
   whoosh: (out, t, g = 0.16) => { let lp = 0; add(out, t - 0.18, 0.5, (x) => { const e = Math.sin(Math.min(1, x / 0.5) * Math.PI) ** 2; lp += (noise() - lp) * (0.04 + 0.35 * e); return lp * e * g * 2; }); },
   hit: (out, t) => add(out, t, 1.1, (x) => Math.sin(TAU * (46 * x + 9 * (1 - Math.exp(-x * 16)))) * Math.exp(-x * 4.2) * 0.42 + noise() * Math.exp(-x * 40) * 0.1),
   boom: (out, t) => { let lp = 0; add(out, t, 2, (x) => { lp += (noise() - lp) * 0.03; return Math.sin(TAU * (34 * x + 12 * (1 - Math.exp(-x * 12)))) * Math.exp(-x * 2.3) * 0.5 + lp * Math.exp(-x * 2.6) * 0.8; }); },
   rise: (out, t) => { for (let i = 0; i < 14; i++) add(out, t + i * 0.075, 0.7, (x) => Math.sin(TAU * hz([72, 76, 79, 84][i % 4] + 12 * Math.floor(i / 5)) * x) * Math.exp(-x * 7) * 0.06, (i % 3) - 1); },
+  // broken promise / lightning: a crack, then a long rolling rumble
+  thunder: (out, t) => { let lp = 0; add(out, t, 0.16, (x) => noise() * Math.exp(-x * 26) * 0.4); add(out, t + 0.03, 1.7, (x) => { lp += (noise() - lp) * 0.045; return lp * Math.exp(-x * 2.1) * (0.8 + 0.3 * Math.sin(x * 23)) * 1.5; }); },
+  sting: (out, t) => { for (const [i, m] of [45, 57, 64, 69, 76].entries()) add(out, t + i * 0.012, 1.8, (x) => (Math.sin(TAU * hz(m) * x) + 0.4 * Math.sin(TAU * hz(m) * 2.01 * x)) * Math.exp(-x * 2.2) * 0.1, (i - 2) * 0.3); FX.hit(out, t); },
+  riser: (out, t) => { let lp = 0; add(out, t, 1.4, (x) => { const e = (x / 1.4) ** 2; lp += (noise() - lp) * (0.02 + 0.3 * e); return (lp * 0.5 + Math.sin(TAU * (120 * x + 170 * x * x)) * 0.09) * e; }); },
+  pop: (out, t) => add(out, t, 0.12, (x) => Math.sin(TAU * (900 * x - 2600 * x * x)) * Math.exp(-x * 34) * 0.22),
+  heart: (out, t) => { for (const d of [0, 0.24, 0.95, 1.19]) add(out, t + d, 0.3, (x) => Math.sin(TAU * (52 * x + 4 * (1 - Math.exp(-x * 30)))) * Math.exp(-x * 15) * 0.42); },
+  chime: (out, t) => { for (const [i, m] of [76, 83, 88].entries()) add(out, t + i * 0.06, 1.2, (x) => Math.sin(TAU * hz(m) * x) * Math.exp(-x * 4) * 0.07, i - 1); },
+  engine: (out, t) => { let lp = 0; add(out, t, 2.4, (x) => { lp += (noise() - lp) * 0.06; return (lp * 0.9 + Math.sin(TAU * 58 * x + Math.sin(TAU * 29 * x) * 2) * 0.16) * Math.min(1, x * 2) * Math.min(1, (2.4 - x) * 2) * 0.55; }); },
+  horn: (out, t) => { for (const f of [311, 392]) add(out, t, 0.7, (x) => Math.sign(Math.sin(TAU * f * x)) * Math.min(1, x * 30) * Math.min(1, (0.7 - x) * 14) * 0.035); },
   step: (out, t) => { let lp = 0; add(out, t, 0.09, (x) => { lp += (noise() - lp) * 0.16; return lp * Math.exp(-x * 55) * 0.36; }); },
 };
 
@@ -43,7 +53,7 @@ export const mix = (shots, speech, total) => {
   for (let k = 0; k * beat < total; k++) {
     const t = k * beat;
     const m = moodAt(t + 0.05);
-    const ch = m.ch[Math.floor(k / 4) % 4];
+    const ch = m.ch[Math.floor(k / 4) % m.ch.length];
     if (k % 4 === 0) for (let j = 0; j < 4; j++) {
       const f = hz(ch[j]);
       const len = beat * 4 + 0.7;
@@ -61,7 +71,8 @@ export const mix = (shots, speech, total) => {
   }
   shots.forEach((s, i) => {
     if (i && s.place !== shots[i - 1].place) FX.whoosh(out, s.start);
-    if (FX[s.sfx]) FX[s.sfx](out, s.start + 0.02);
+    // 'boom', or several with a moment in the shot: ['whoosh', ['thunder', 0.5]]
+    for (const x of [].concat(typeof s.sfx === 'string' ? [s.sfx] : s.sfx || [])) { const [f, k] = [].concat(x); if (FX[f]) FX[f](out, s.start + 0.02 + (k || 0) * (s.end - s.start)); }
     const mover = s.actors.find((a) => a.id && a.path);
     if (mover) {
       const [m0, m1] = mover.move || [0, 1];

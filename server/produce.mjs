@@ -1,5 +1,6 @@
 // The "new episode" pipeline.
 //   npm run produce -- <name> check   voices + contact sheet, to review staging before the long render
+//   npm run produce -- <name> rules   story rules and score only (instant)
 //   npm run produce -- <name>         full render, scans, repairs, out/<name>.mp4 and out/<name>.json
 // Story: src/episodes/<name>.js. Ledger of finished stories: episodes.json.
 import fs from 'node:fs';
@@ -10,6 +11,8 @@ import express from 'express';
 import {compile, DATA, ROOT} from './compile.mjs';
 import {blankFrames, probeVideo, renderEpisode, stills} from './render.mjs';
 import {OPTIONS} from './director.mjs';
+import {LEGACY, RUBRIC, scoreStory, storyProblems, timingReport} from './story.mjs';
+import {FX, MOOD_NAMES} from './audio.mjs';
 import {ACTIONS} from '../src/engine/poses.js';
 import {MOVES} from '../src/engine/camera.js';
 
@@ -38,10 +41,15 @@ export const validate = (s, name, done = ledger()) => {
     need(/part 2/i.test(title), 'youtube.title must say Part 2');
     need(done.some((e) => e.name === name.replace(/-part2$/, '')), 'part 1 is not in episodes.json');
   }
-  need(/^in this town/i.test(s.shots[0].lines[0].text), 'the story must open with "In this town"');
+  if (!LEGACY.includes(name)) { // rules added Dec 30, 2026; the first six episodes came before them
+    need(s.format === 2, 'new stories need format: 2');
+    bad.push(...storyProblems(s, name, done));
+  }
   s.shots.forEach((q, i) => {
     need(OPTIONS.places.includes(q.place) && OPTIONS.times.includes(q.time), `shot ${i + 1}: unknown place or time`);
     need(MOVES[q.camera?.move], `shot ${i + 1}: unknown camera ${q.camera?.move}`);
+    need(!q.mood || MOOD_NAMES.includes(q.mood), `shot ${i + 1}: unknown mood ${q.mood}`);
+    for (const x of [].concat(typeof q.sfx === 'string' ? [q.sfx] : q.sfx || [])) need(FX[[].concat(x)[0]], `shot ${i + 1}: unknown sfx ${x}`);
     for (const a of q.actors) {
       need(!a.id || s.cast[a.id], `shot ${i + 1}: ${a.id} is not in the cast`);
       for (const d of [a.do, ...(a.acts || []).map((x) => x.do)]) need(!d || ACTIONS[d], `shot ${i + 1}: unknown action ${d}`);
@@ -76,6 +84,11 @@ const main = async () => {
   const {default: story} = await import(`../src/episodes/${name}.js`);
   const problems = validate(story, name);
   if (problems.length) throw new Error(problems.join('; '));
+  if (story.format === 2) {
+    const {total, parts} = scoreStory(story);
+    console.log(`Editorial score ${total}/100 (an opinion, not a promise of views): ${Object.entries(parts).map(([k, v]) => `${RUBRIC[k][1]} ${v.toFixed(0)}`).join(', ')}`);
+  }
+  if (mode === 'rules') return;
   const app = express();
   app.use('/media', express.static(DATA));
   const srv = app.listen(0, '127.0.0.1');
@@ -89,11 +102,24 @@ const main = async () => {
   const same = fs.existsSync(path.join(dir, 'story.json')) && fs.readFileSync(path.join(dir, 'story.json'), 'utf8') === JSON.stringify(story);
   const ep = same ? JSON.parse(fs.readFileSync(path.join(dir, 'episode.json'), 'utf8')) : await compile(story);
   console.log(`Voices ready: ${(ep.durationInFrames / 30).toFixed(1)}s, ${ep.shots.length} scenes`);
+  const timing = story.format === 2 ? timingReport(ep, story) : null;
+  if (timing) {
+    console.log(timing.text);
+    if (timing.bad.length) {
+      console.log(`TIMING: ${timing.bad.join('; ')}`);
+      if (mode !== 'check') throw new Error(`timing: ${timing.bad.join('; ')}`);
+    }
+  }
   const review = path.join(DATA, 'review');
   fs.mkdirSync(review, {recursive: true});
 
   if (mode === 'check') {
     const out = path.join(review, `${name}-stills`);
+    if (story.format === 2) {
+      const {listen} = await import('./listen.mjs');
+      const h = await listen(name, ep).catch((e) => ({error: e.message}));
+      console.log(h.error ? `Listening check could not run: ${h.error}` : `Listening check: ${h.accuracy}% of words understood.${h.missed.map((m) => ` Shot ${m.shot}: ${m.words.join(' ')}.`).join('')}`);
+    }
     await stills(name, base, 56, out, 0.3);
     await run('ffmpeg', ['-y', '-loglevel', 'error', '-pattern_type', 'glob', '-i', path.join(out, '*.jpeg'), '-vf', 'tile=8x4', '-frames:v', '1', path.join(review, `${name}-check.jpg`)]);
     console.log(`Look at data/review/${name}-check.jpg (one frame every 1.9s), fix staging, then run without "check".`);
@@ -106,7 +132,8 @@ const main = async () => {
   if (bad.length) throw new Error(`final scan: ${bad.join('; ')}`);
   fs.writeFileSync(path.join(ROOT, 'out', `${name}.json`), `${JSON.stringify({title: story.youtube.title, hashtags: story.youtube.hashtags}, null, 2)}\n`);
   const list = ledger().filter((e) => e.name !== name);
-  list.push({name, title: story.title, date: new Date().toISOString().slice(0, 10), premise: story.premise, twist: story.twist, ending: story.ending, youtubeTitle: story.youtube.title});
+  list.push({name, title: story.title, date: new Date().toISOString().slice(0, 10), premise: story.premise, twist: story.twist, ending: story.ending, youtubeTitle: story.youtube.title,
+    ...(timing ? {hook: story.hook, theme: story.theme, score: scoreStory(story).total, wpm: timing.wpm, ...(story.from ? {from: story.from} : {})} : {})});
   fs.writeFileSync(LEDGER, `${JSON.stringify(list, null, 2)}\n`);
   console.log(`CHECKS PASSED in ${clock()}: out/${name}.mp4 (${summary}). Now look at data/review/${name}-final.jpg.`);
 };

@@ -6,7 +6,7 @@ const WHITE = '#f3efe6';
 const WALLS = ['#e9705c', '#5f9ee0', '#f3c64f', '#79bf6a', '#b98be0', '#f29a55', '#5cc4bd', '#ee93b4'];
 const ROOFS = ['#7a3b34', '#3c4a63', '#6b4a2f', '#3f5a44', '#55406f', '#70412b', '#2f5a5a', '#6f3b52'];
 
-const tree = (b, x, z, s = 1, r = Math.random) => {
+export const tree = (b, x, z, s = 1, r = Math.random) => {
   const g = ['#4f9e48', '#5fb04f', '#418c44', '#74b84c'][Math.floor(r() * 4)];
   b.cyl(x, 0, z, 0.5 * s, 0.8 * s, 6 * s, '#7a5334', {seg: 7});
   b.box(x + 0.9 * s, 4 * s, z, 1.6 * s, 0.4 * s, 0.4 * s, '#7a5334', {rz: 0.6});
@@ -16,12 +16,12 @@ const tree = (b, x, z, s = 1, r = Math.random) => {
   b.ball(x + 0.3 * s, 11.6 * s, z - 0.3 * s, 2.3 * s, g, {ao: 0.75});
 };
 
-const pine = (b, x, z, s = 1) => {
+export const pine = (b, x, z, s = 1) => {
   b.cyl(x, 0, z, 0.4 * s, 0.5 * s, 3 * s, '#6b482c', {seg: 6});
   for (let i = 0; i < 4; i++) b.cyl(x, (2.4 + i * 2.5) * s, z, 0.2 * s, (3.4 - i * 0.7) * s, 3.6 * s, i % 2 ? '#3a7d4a' : '#347345', {seg: 8, ao: 0.6});
 };
 
-const bush = (b, x, z, r, color = '#4c9447') => {
+export const bush = (b, x, z, r, color = '#4c9447') => {
   b.ball(x, 0.6, z, 1.1, color, {ao: 0.6});
   b.ball(x + 0.9, 0.45, z + 0.1, 0.8, color, {ao: 0.6});
   for (let i = 0; i < 4; i++) b.box(x + (r() - 0.3) * 1.8, 1 + r() * 0.5, z + 0.6 + r() * 0.3, 0.24, 0.24, 0.24, ['#ff6b8b', '#ffd75e', '#ffffff'][i % 3], {ao: 1});
@@ -230,6 +230,7 @@ export const LOCATIONS = {
   townhall: {origin: [0, 0, -88], outdoor: true},
   school: {origin: [155, 0, -32], outdoor: true},
   park: {origin: [-190, 0, -24], outdoor: true},
+  crosswalk: {origin: [17, 0, -14.6], outdoor: true}, // pavement in front of the stripes; the road starts at z = 2.6
 };
 
 export const buildTown = (materials) => {

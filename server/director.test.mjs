@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import {validate} from './produce.mjs';
+import {BEATS, RUBRIC, scoreStory, storyProblems, wordsOf} from './story.mjs';
 import {segments} from './render.mjs';
 import {direct, OPTIONS, revise} from './director.mjs';
 import {LIBRARY} from '../src/episodes/cast.js';
@@ -61,4 +62,21 @@ test('teasers are rejected and phone-made stories end properly', async () => {
   const bad = {...s, id: 'x-test', shots: s.shots.map((q, i) => (i === s.shots.length - 1 ? {...q, overlay: 'PART 2?'} : q))};
   assert.ok(validate(bad, 'x-test').some((m) => /teasers/.test(m)));
   assert.equal(make('A boy walked home. He smiled.').shots.at(-1).overlay, 'THE END');
+});
+
+test('new stories: rule-first hook, 210-245 words, nine beats, score gate', async () => {
+  const {default: s} = await import('../src/episodes/promise-threads.js');
+  assert.equal(Object.values(RUBRIC).reduce((n, [w]) => n + w, 0), 100);
+  assert.equal(BEATS.length, 9);
+  assert.ok(wordsOf(s) >= 210 && wordsOf(s) <= 245);
+  assert.ok(scoreStory(s).total >= 78);
+  const fails = (change, re, past = []) => assert.ok(storyProblems({...s, ...change}, 'x-test', past).some((m) => re.test(m)), String(re));
+  fails({youtube: {...s.youtube, title: 'He had no threads'}}, /title must lead/);
+  fails({premise: 'Everyone is born gray and shirt color is power in this place'}, /overused/);
+  fails({shots: s.shots.map((q) => ({...q, beat: 1}))}, /all nine/);
+  fails({shots: s.shots.slice(0, 15)}, /words/);
+  fails({score: {...s.score, emotion: [2, 'not moving at all'], twist: [2, 'easy to guess it'], suspense: [2, 'nothing happens']}}, /below 78/);
+  fails({}, /rotate themes/, [{name: 'a', premise: 'x', theme: 'emotional'}]);
+  fails({}, /A\/B/, ['a', 'b'].map((name) => ({name, premise: 'x', hook: 'world', theme: 'horror'})));
+  fails({}, /too close/, [{name: 'a', title: 'A', premise: s.premise}]);
 });

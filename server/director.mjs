@@ -52,11 +52,11 @@ const CROWD = 'everyone|everybody|people|town|citizens|crowd|neighbors|neighbour
 const NOT_NAMES = new Set('In The A An But And So Then One When Every Everyone He She They It His Her Their This That There At On If No Nobody After Before Until As By For From With Now Suddenly Finally Instead Because What Why Who How Where You We I My Our Your Its Even Still Just Only Not All Some Later Next Inside Outside Behind Under Years Days Hours Once Town Hall Monday Tuesday Wednesday Thursday Friday Saturday Sunday Mom Dad Mayor Teacher Doctor Officer Mr Mrs Ms Yes Oh Hey Go Come Stop Please Never Always Each Most Many Two Three'.split(' '));
 
 export const OPTIONS = {
-  actions: ['idle', 'walk', 'run', 'sneak', 'talk', 'point', 'wave', 'laugh', 'mock', 'cry', 'sad', 'shock', 'scared', 'cheer', 'dance', 'think', 'look', 'lookup', 'hold', 'proud', 'power', 'pull', 'fall'],
+  actions: ['idle', 'walk', 'run', 'sneak', 'talk', 'point', 'wave', 'laugh', 'mock', 'cry', 'sad', 'shock', 'scared', 'cheer', 'dance', 'think', 'look', 'lookup', 'hold', 'proud', 'power', 'pull', 'fall', 'shield', 'brace', 'reach', 'hug', 'shrug', 'nod', 'kneel', 'duck', 'jump'],
   emotions: ['neutral', 'happy', 'sad', 'crying', 'angry', 'scared', 'shocked', 'worried', 'smug', 'laughing', 'sleepy'],
-  cameras: ['push', 'pull', 'orbit', 'close', 'low', 'high', 'track', 'chase', 'crane', 'rise', 'static'],
+  cameras: ['push', 'pull', 'orbit', 'close', 'low', 'high', 'track', 'chase', 'crane', 'rise', 'snap', 'pan', 'static'],
   times: ['day', 'sunset', 'night', 'dawn'],
-  places: ['street', 'house', 'school', 'townhall', 'park', 'livingroom', 'bedroom', 'classroom', 'hospital', 'lab', 'office', 'storeroom'],
+  places: ['street', 'house', 'school', 'townhall', 'park', 'livingroom', 'bedroom', 'classroom', 'hospital', 'lab', 'office', 'storeroom', 'bridge', 'crosswalk'],
 };
 const OUTDOOR = ['street', 'house', 'school', 'townhall', 'park'];
 

@@ -114,8 +114,16 @@ export class Character {
     const hair = (HAIR[spec.hair ?? 'short'] || HAIR.short)();
     if (hair.length) mesh(merge(hair), m.hair, this.head, 0, 0.66, 0);
     this.outfit(spec, mesh);
+    if (spec.shadow) this.darken();
     if (spec.tag) this.setTag(spec.tag, spec.tagColor);
     this.props = {};
+  }
+
+  // a living shadow: the same body as one dark see-through shape without a face
+  darken() {
+    const ink = new THREE.MeshPhongMaterial({color: '#33236e', emissive: '#0d0726', specular: '#5a48b0', shininess: 12, fog: false});
+    this.body.traverse((o) => { if (o.isMesh) { o.material = ink; o.castShadow = o.receiveShadow = false; if (o.geometry === G.face) o.visible = false; } });
+    this.shadow = true;
   }
 
   outfit(spec, mesh) {
@@ -203,6 +211,7 @@ export class Character {
 
   // glow: undefined | 'rainbow' | css colour ; amount 0..1
   tint(glow, amount, t) {
+    if (this.shadow) return;
     const c = new THREE.Color();
     let i = 0;
     for (const k in this.mats) {

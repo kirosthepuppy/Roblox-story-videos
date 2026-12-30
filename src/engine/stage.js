@@ -4,10 +4,12 @@ import {makeMaterials, rng, textTexture} from './builder.js';
 import {buildTown, LOCATIONS} from './town.js';
 import {buildRoom, ROOMS} from './interiors.js';
 import {Character} from './character.js';
+import {buildSet, SETS} from './sets.js';
+import {makeTruck, moveVehicle, Threads} from './extras.js';
 import {ACTIONS, blend, blinkAt, clamp, ease, lerp} from './poses.js';
 import {cameraAt} from './camera.js';
 
-export const PLACES = [...Object.keys(LOCATIONS), ...Object.keys(ROOMS)];
+export const PLACES = [...Object.keys(LOCATIONS), ...Object.keys(SETS), ...Object.keys(ROOMS)];
 
 const TIMES = {
   day: {top: '#3f9be8', mid: '#a5dcff', sun: '#fff1d2', sunI: 3.1, dir: [0.5, 0.95, 0.75], sky: '#cfe8ff', ground: '#8aa86a', hemi: 1.55, fog: '#bfe3fb', near: 140, far: 520, glow: 0, win: '#aedcff', lamp: 0},
@@ -45,6 +47,8 @@ export class Stage {
     this.papers = new Map();
     this.parcels = [];
     this.dogs = [];
+    this.vehicles = [];
+    this.balls = [];
     this.shotIndex = -1;
 
     this.sun = new THREE.DirectionalLight('#fff', 3);
@@ -90,6 +94,7 @@ export class Stage {
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false}));
     this.ring.visible = false;
     this.scene.add(this.ring);
+    this.threads = new Threads(this.scene);
   }
 
   place(name) {
@@ -97,7 +102,7 @@ export class Stage {
       this.town ??= (() => { const g = buildTown(this.materials); this.scene.add(g); return g; })();
       return this.town;
     }
-    this.rooms[name] ??= (() => { const g = buildRoom(name, this.materials); this.scene.add(g); return g; })();
+    this.rooms[name] ??= (() => { const g = (SETS[name] ? buildSet : buildRoom)(name, this.materials); this.scene.add(g); return g; })();
     return this.rooms[name];
   }
 
@@ -187,7 +192,7 @@ export class Stage {
     const end = d.path || d.at;
     const hop = d.do === 'jump' && !going ? Math.abs(Math.sin(t * 7)) * 0.7 : going && !d.leap ? Math.abs(Math.sin(t * 14)) * 0.22 : 0;
     const leap = d.leap ? Math.sin(k * Math.PI) * d.leap + (1 - k) * 1.2 : 0; // out of a box, over the edge, onto the floor
-    g.position.set(ox + lerp(d.at[0], end[0], k), oy + (this.outdoor ? 0.42 : 0.1) + hop + leap, oz + lerp(d.at[1], end[1], k));
+    g.position.set(ox + lerp(d.at[0], end[0], k), oy + (d.y ?? this.floor) + hop + leap, oz + lerp(d.at[1], end[1], k));
     const way = d.path ? Math.atan2(end[0] - d.at[0], end[1] - d.at[1]) : 0;
     g.rotation.set(going && d.leap ? (k - 0.5) * 0.7 : 0, going ? way : ((d.face || 0) * Math.PI) / 180, 0);
     g.scale.setScalar(d.size || 1);
@@ -204,8 +209,9 @@ export class Stage {
     this.world = active;
     if (this.town) this.town.visible = this.town === active;
     for (const k in this.rooms) this.rooms[k].visible = this.rooms[k] === active;
-    this.outdoor = Boolean(LOCATIONS[shot.place]);
-    this.origin = this.outdoor ? LOCATIONS[shot.place].origin : [0, 0, 0];
+    this.outdoor = Boolean(LOCATIONS[shot.place] || SETS[shot.place]);
+    this.floor = LOCATIONS[shot.place] ? 0.42 : SETS[shot.place] ? 0.02 : 0.1; // pavement, bare ground, room
+    this.origin = LOCATIONS[shot.place] ? LOCATIONS[shot.place].origin : [0, 0, 0];
 
     const T = TIMES[shot.time] || TIMES.day;
     const night = shot.time === 'night';
@@ -221,7 +227,7 @@ export class Stage {
     this.materials.glow.emissiveIntensity = T.glow;
     this.materials.glow.color.set(night ? '#5a4a3a' : '#8cc4e8');
     this.materials.sky.color.set(T.win);
-    if (this.town) this.town.userData.clouds.children.forEach((m) => { m.visible = !night; });
+    active.userData.clouds?.children.forEach((m) => { m.visible = !night; });
     if (this.outdoor) {
       this.sun.color.set(T.sun);
       this.sun.intensity = T.sunI;
@@ -248,8 +254,8 @@ export class Stage {
     for (const a of this.actors.values()) a.root.visible = false;
     for (const p of this.papers.values()) p.visible = false;
     this.live = shot.actors.map((a, i) => {
-      const spec = a.id ? {...this.cast[a.id], ...a.look} : a.look;
-      const key = a.id && !a.look ? a.id : `${a.id || 'x'}:${JSON.stringify(a.look)}:${i}`;
+      const spec = {...(a.id ? this.cast[a.id] : {}), ...a.look, ...(a.shadow ? {shadow: true} : {})};
+      const key = a.id && !a.look ? `${a.id}${a.shadow ? ':shadow' : ''}` : `${a.id || 'x'}:${JSON.stringify(a.look)}:${i}`;
       const ch = this.character(key, spec);
       ch.root.visible = true;
       ch.setTag(a.tag === undefined ? spec.tag : a.tag, a.tagColor || spec.tagColor);
@@ -261,6 +267,10 @@ export class Stage {
     this.dogs.forEach((g) => { g.visible = false; });
     (shot.dogs || []).forEach((d, i) => { this.dog(i).visible = true; });
     this.parcels.forEach((g) => { g.visible = false; });
+    this.vehicles.forEach((g) => { g.visible = false; });
+    this.balls.forEach((g) => { g.visible = false; });
+    (shot.balls || []).forEach((v, i) => { this.balls[i] ??= (() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.75, 18, 12), new THREE.MeshPhongMaterial({color: '#e0523f', shininess: 60})); const band = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.09, 8, 28), new THREE.MeshPhongMaterial({color: '#ffffff'})); m.castShadow = true; m.add(band); this.scene.add(m); return m; })(); this.balls[i].visible = true; });
+    (shot.vehicles || []).forEach((v, i) => { this.vehicles[i] ??= (() => { const g = makeTruck(v.color); this.scene.add(g); return g; })(); this.vehicles[i].visible = true; });
     (shot.parcels || []).forEach((d, i) => { const g = this.parcel(i); g.visible = true; g.userData.tape.material.color.set(d.tape || '#e8d29a'); });
     if (this.outdoor) {
       // half-size of the shadowed area: big for aerials, tight for character shots
@@ -310,11 +320,11 @@ export class Stage {
 
     for (const l of this.live) {
       l.m = this.motion(l, t, dur);
-      if (l.a.id) pos[l.a.id] = [l.m.x, (l.a.y || 0) + 4.6 * l.ch.scale, l.m.z];
+      if (l.a.id) pos[l.a.shadow ? `${l.a.id}-shadow` : l.a.id] = [l.m.x, (l.a.y || 0) + 4.6 * l.ch.scale, l.m.z];
     }
     for (const l of this.live) {
       const {a, ch, m, seed} = l;
-      const line = a.id && shot.lines.find((q) => q.by === a.id && t >= q.start && t < q.end);
+      const line = a.id && !a.shadow && shot.lines.find((q) => q.by === a.id && t >= q.start && t < q.end);
       // which action is playing, and what it is blending from
       const acts = a.acts || [{at: 0, do: a.do || 'idle', feel: a.feel}];
       let n = acts.length - 1;
@@ -347,7 +357,7 @@ export class Stage {
         const rest = a.stay ? m.walkYaw : yaw;
         yaw = m.moving || t < m.start ? m.walkYaw : turn(m.walkYaw, rest, ease((t - m.end) / 0.35));
       }
-      ch.root.position.set(ox + m.x, oy + (a.y ?? (this.outdoor ? 0.42 : 0.1)), oz + m.z);
+      ch.root.position.set(ox + m.x, oy + (a.y ?? this.floor), oz + m.z);
       ch.root.rotation.y = yaw;
       ch.holdProp(act.hold ?? a.hold);
       const g = act.glow ?? a.glow;
@@ -368,10 +378,18 @@ export class Stage {
       const s = d.size || 1.8;
       // shaking comes in knocks: three hits, then a pause
       const k = d.shake && t > (d.shakeFrom || 0) ? Math.max(0, Math.sin(t * 17)) * (t % 1.3 < 0.75 ? 1 : 0.1) : 0;
-      g.position.set(ox + d.at[0], oy + (this.outdoor ? 0.42 : 0.1) + d.at[1] + k * 0.35, oz + d.at[2]);
+      g.position.set(ox + d.at[0], oy + this.floor + d.at[1] + k * 0.35, oz + d.at[2]);
       g.rotation.set(0, d.turn || 0, k * 0.12 * Math.sin(t * 31));
       g.scale.setScalar(s);
     });
+
+    (shot.vehicles || []).forEach((v, i) => moveVehicle(v, this.vehicles[i], t, dur, this.origin, v.y ?? 0.05));
+    (shot.balls || []).forEach((v, i) => { // bouncing ball: {at: [x, z], path: [x, z], y}
+      const k = clamp(t / dur); const end = v.path || v.at; const x = lerp(v.at[0], end[0], k);
+      this.balls[i].position.set(ox + x, oy + (v.y ?? this.floor) + 0.75 + Math.abs(Math.sin(t * 5)) * 1.1 * (1 - k * 0.6), oz + lerp(v.at[1], end[1], k));
+      this.balls[i].rotation.set(0.5, 0, -x / 0.75);
+    });
+    this.threads.draw(shot.threads, pos, t, dur, this.origin, this.floor);
 
     // focus: actor id(s), explicit point, or the middle of everybody
     const on = shot.camera.on;
@@ -427,7 +445,8 @@ export class Stage {
       let size = 0.16 + w * 0.16;
       if (kind === 'rain') {
         p.set(f[0] + (a - 0.5) * 50, 24 - ((t * 46 + b * 24) % 24), f[2] + (u - 0.5) * 46);
-        s.set(0.035, 1.3, 0.035);
+        const near = Math.hypot(ox + p.x - this.camera.position.x, oz + p.z - this.camera.position.z) < 6; // no giant drops on the lens
+        s.set(near ? 0 : 0.035, near ? 0 : 1.3, near ? 0 : 0.035);
       } else if (kind === 'fireflies') {
         p.set(f[0] + (a - 0.5) * 30 + Math.sin(t + b * 9), 1 + b * 8 + Math.sin(t * 1.4 + a * 9) * 0.6, f[2] + (u - 0.5) * 20);
         s.setScalar(i < 60 ? 0.12 * (0.5 + 0.5 * Math.sin(t * 3 + a * 20)) : 0);

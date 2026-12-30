@@ -127,7 +127,7 @@ const classroom = (b, g, r) => {
     for (let i = 0; i < 30; i++) c.fillRect(r() * 1000, r() * 440, 200, 14);
     c.fillStyle = '#f2f5ec';
     c.font = '76px "Lilita One", sans-serif';
-    c.fillText('KNOW YOUR COLOR', 190, 120);
+    c.fillText('BE KIND TODAY', 240, 120);
     ['#ff6257', '#ffd34f', '#68d673', '#5fb0ff', '#c98bff'].forEach((k, i) => {
       c.fillStyle = k;
       c.beginPath();

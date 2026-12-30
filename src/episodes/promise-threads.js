@@ -1,0 +1,132 @@
+// "The Boy With a Hundred Threads" (complete ending)
+import {citizen, LIBRARY as L} from './cast.js';
+
+const N = (text, pause) => ({by: 'narrator', text, ...(pause ? {pause} : {})});
+const say = (by, text, pause) => ({by, text, ...(pause ? {pause} : {})});
+const BLUE = '#5fd8ff';
+const PINK = '#ff7ad1';
+const GOLD = '#ffc93a';
+const COLORS = [BLUE, PINK, '#8dff9a', '#b58cff', '#ffe36b'];
+
+// Finn stands on the far bank and Junie on the bridge in front of him, closer to the camera.
+const FINN = [0, -5.6];
+const JUNIE = [0, 3.2];
+const fan = (n, from, to, o = {}) => Array.from({length: n}, (_, i) => {
+  const a = (i / n) * Math.PI * 2;
+  return {from, to: [to[0] + Math.cos(a) * (to[3] ?? 2.6), to[1] + Math.sin(a) * (to[4] ?? 1.6), to[2] + ((i * 5) % 7) * 0.5], color: COLORS[i % 5], sag: 0.3 + (i % 4) * 0.25, grow: [(i / n) * 0.6, (i / n) * 0.6 + 0.25], ...o};
+});
+// ropes of light that hold the bridge from both sides
+const web = (n, o = {}) => Array.from({length: n}, (_, i) => ({from: 'finn', to: [(i % 2 ? 1 : -1) * 3, -0.1 + (i % 3) * 1.6, -2 + ((i * 3) % 11)], color: COLORS[i % 5], sag: 0.25 + (i % 3) * 0.2, grow: [(i / n) * 0.7, (i / n) * 0.7 + 0.2], ...o}));
+
+export default {
+  id: 'promise-threads',
+  format: 2,
+  from: 'promise-threads',
+  title: 'The Boy With a Hundred Threads',
+  narrator: 'af_heart',
+  targetSeconds: 60,
+  hook: 'world',
+  theme: 'emotional',
+  premise: 'Every promise ties a glowing thread between two people, and breaking it snaps like thunder. Finn, who lost his dad to the river, refuses to ever promise anything.',
+  twist: 'The hundredth thread that saves Finn is his late father\'s promise to hold on to him. Finn never heard it snap because it never broke.',
+  ending: 'Finn and his dad\'s golden thread pull Junie to safety, and Finn keeps every one of his promises to her the very next morning.',
+  score: {
+    originality: [9, 'A promise as a visible rope that can carry weight is not in our ledger or the competitor list'],
+    emotion: [10, 'A father still holding on to his son is the whole point of the climax'],
+    suspense: [8, 'Rope, chain, one thread, then ninety-nine all fail while the bridge drops planks'],
+    twist: [9, 'The thunder rule from the first ten seconds is what proves the dad never let go'],
+    ending: [10, 'Junie is safe, the grief is answered and the promises are kept on screen'],
+    debate: [8, 'People will say which promise they would make and who they made it to'],
+    share: [9, 'The last line is one to send to a parent or a friend'],
+  },
+  youtube: {title: 'In This World, Every Promise Leaves a Glowing Thread… 🧵 He Had NONE', hashtags: ['#shorts', '#roblox', '#inthisworld', '#storytime', '#animation', '#emotional', '#plottwist']},
+  cast: {
+    finn: {...L.boy, name: 'Finn', shirt: '#e8622e', hair: 'short', hairColor: '#6a3a1c'},
+    junie: {...L.girl, name: 'Junie', shirt: '#ffd23f', accent: '#ffffff', pants: '#3f7fd9', hairColor: '#8a4a22', size: 0.66},
+    dad: {...L.dad, name: 'Dad', shirt: '#2f7f6b', wear: ['backpack'], accent: '#c98a4b'},
+    mayor: L.mayor,
+    baker: {...L.oldman, name: 'Baker', shirt: '#f3efe6'},
+  },
+  shots: [
+    {beat: 1, place: 'park', time: 'day', mood: 'wonder', sfx: ['chime'], lines: [N('In this world, every promise leaves a glowing thread.')],
+      actors: [{look: citizen(1, null, 0.85), at: [-2.3, 1], do: 'wave', feel: 'happy', face: 28}, {look: citizen(4, null, 0.85), at: [2.3, 1], do: 'wave', feel: 'laughing', face: -28}],
+      threads: [{from: [-1.6, 2.6, 1.7], to: [1.6, 2.6, 1.7], color: BLUE, sag: 0.5, wide: 2.6, grow: [-0.2, 0.2]}],
+      camera: {move: 'push', on: [0, 3.6, 1], d: 20, d2: 13.5, a: 0.2, h: 2}, fx: ['fireflies']},
+    {beat: 2, place: 'house', time: 'sunset', mood: 'happy', lines: [N('Keep it, and it glows forever.')],
+      actors: [{look: {...L.oldman, wear: ['glasses']}, at: [-1.9, 1], do: 'idle', feel: 'happy', face: 26}, {look: L.granny, at: [1.9, 1], do: 'idle', feel: 'happy', face: -26}],
+      threads: [{from: [-1, 2.8, 1.7], to: [1, 2.8, 1.7], color: GOLD, sag: 0.35, wide: 2.4}, {from: [-1, 3.3, 1.5], to: [1, 3.3, 1.5], color: PINK, sag: 0.2, wide: 1.6}],
+      camera: {move: 'close', on: [0, 4.2, 1], d: 17, d2: 14.5, a: 0.15}},
+    {beat: 2, place: 'street', time: 'day', mood: 'tense', sfx: [['thunder', 0.52]], lines: [N('Break it, and it snaps like thunder.')],
+      actors: [{id: 'baker', at: [-2.2, 1], do: 'shrug', feel: 'worried', face: 24}, {look: citizen(6), at: [2.2, 1], acts: [{at: 0, do: 'idle', feel: 'sad'}, {at: 0.52, do: 'shock', feel: 'shocked'}], face: -24}],
+      threads: [{from: [-1.3, 2.8, 1.6], to: [1.3, 2.8, 1.6], color: '#ff5a4a', sag: 0.3, wide: 2.4, snap: 0.52}],
+      camera: {move: 'push', on: [0, 4, 1], d: 19, d2: 16, a: -0.15}},
+    {beat: 3, place: 'townhall', time: 'day', mood: 'wonder', lines: [N('Everyone was wrapped in threads. Except Finn. He had none.')],
+      actors: [{id: 'finn', at: [0, 4], do: 'idle', feel: 'sad'}, {look: citizen(0), at: [-3.6, -1], do: 'wave', feel: 'happy', face: 20}, {look: citizen(3, null, 1), at: [3.6, -1], do: 'cheer', feel: 'laughing', face: -20}, {look: citizen(9), at: [-1.3, -4], do: 'laugh', feel: 'laughing'}, {look: citizen(7), at: [2.2, -5], do: 'wave', feel: 'happy'}],
+      threads: [{from: [-3.6, 3, -0.4], to: [3.6, 3, -0.4], color: BLUE, wide: 1.6, sag: 0.3}, {from: [-3.6, 3.4, -1], to: [-1.3, 3.2, -4], color: PINK, wide: 1.6}, {from: [3.6, 3.4, -1], to: [2.2, 3.2, -5], color: '#8dff9a', wide: 1.6}, {from: [-1.3, 2.6, -4], to: [2.2, 2.6, -5], color: GOLD, wide: 1.6}, {from: [-3.6, 2.5, -1], to: [2.2, 3.4, -5], color: '#b58cff', wide: 1.4, sag: 0.1}],
+      camera: {move: 'push', on: [0, 4.3, 2], d: 23, d2: 13, a: 0.12, h: 2.4}},
+    {beat: 3, place: 'bridge', time: 'sunset', mood: 'sad', sfx: [['chime', 0.15]], lines: [N('His dad promised to always hold on to him. Then the river took his dad away.')],
+      actors: [{id: 'dad', at: [1.5, 2], do: 'kneel', feel: 'happy', face: -30}, {id: 'finn', at: [-1.6, 2.4], do: 'idle', feel: 'happy', face: 30, look: {size: 0.6}}],
+      threads: [{from: [0.8, 2.6, 2.7], to: [-1.1, 1.9, 2.9], color: GOLD, wide: 2.4, sag: 0.25, grow: [0.1, 0.35]}],
+      camera: {move: 'pull', on: [0, 3.2, 2], d: 11.5, d2: 17, a: -0.2, h: 2}},
+    {beat: 3, place: 'bedroom', time: 'night', mood: 'sad', lines: [say('finn', 'So I never make promises. Not one.')],
+      actors: [{id: 'finn', at: [0, 1], do: 'idle', feel: 'sad'}],
+      camera: {move: 'close', on: 'finn', d: 9.5, d2: 7.6, a: 0.25}},
+    {beat: 4, place: 'bridge', time: 'night', mood: 'dark', sfx: ['thunder'], lines: [N('Then a storm hit the old bridge. And his little sister was still on it.')],
+      actors: [{id: 'junie', at: JUNIE, do: 'scared', feel: 'scared'}],
+      camera: {move: 'crane', on: [0, 2.6, 2], d: 34, h: 15, d2: 13, h2: 2, a: 0.5, a2: 0.12}, fx: ['rain', 'rumble']},
+    {beat: 4, place: 'bridge', time: 'night', mood: 'tense', sfx: ['boom'], keep: [3, 8], lines: [say('junie', 'Finn! Help me! It is breaking!')],
+      actors: [{id: 'junie', at: JUNIE, do: 'reach', feel: 'crying'}],
+      camera: {move: 'snap', on: 'junie', d: 14, d2: 9.5, a: -0.2, h: 1.6}, fx: ['rain', 'collapse', 'rumble']},
+    {beat: 5, place: 'bridge', time: 'night', mood: 'tense', sfx: ['whoosh', ['hit', 0.6]], keep: [3, 8], lines: [N('He threw a rope. It snapped.')],
+      actors: [{id: 'finn', at: FINN, acts: [{at: 0, do: 'brace', feel: 'angry'}, {at: 0.6, do: 'shock', feel: 'shocked'}]}],
+      threads: [{from: 'finn', to: [0.6, 1.2, 5], color: '#c9a56b', plain: true, wide: 1.8, sag: 0.5, snap: 0.6}],
+      camera: {move: 'push', on: [0, 3.8, -5], d: 14, d2: 11.5, a: 0.3, h: 1}, fx: ['rain', 'broken']},
+    {beat: 5, place: 'bridge', time: 'night', mood: 'tense', sfx: ['whoosh', ['boom', 0.65]], keep: [3, 8], lines: [N('The mayor threw a chain. That snapped too.')],
+      actors: [{id: 'mayor', at: [0.6, -5.4], acts: [{at: 0, do: 'brace', feel: 'angry'}, {at: 0.64, do: 'shock', feel: 'shocked'}]}, {id: 'finn', at: [-2.4, -6.2], do: 'scared', feel: 'scared', face: 15}],
+      threads: [{from: 'mayor', to: [1.6, 0.8, 5], color: '#8f97a6', plain: true, wide: 3, sag: 0.8, snap: 0.64}],
+      camera: {move: 'push', on: [-0.6, 4.2, -5.4], d: 16.5, d2: 14, a: -0.25, h: 1.2}, fx: ['rain', 'broken']},
+    {beat: 5, place: 'bridge', time: 'night', mood: 'hush', sfx: ['heart'], lines: [N('Only one thing was strong enough. And Finn was terrified of it.')],
+      actors: [{id: 'finn', at: FINN, do: 'think', feel: 'scared'}],
+      camera: {move: 'close', on: 'finn', d: 9.5, d2: 7.4, a: 0.2}, fx: ['rain', 'broken']},
+    {beat: 5, place: 'bridge', time: 'night', mood: 'epic', sfx: [['rise', 0.35]], keep: [3, 8], lines: [say('finn', "Junie! I promise I won't let go!", 0.3)],
+      actors: [{id: 'finn', at: FINN, do: 'reach', feel: 'angry'}],
+      threads: [{from: 'finn', to: [0, 2.2, 7], color: BLUE, wide: 2.6, sag: 0.4, grow: [0.45, 0.75]}],
+      camera: {move: 'push', on: 'finn', d: 13, d2: 10, a: 0.22, h: 1}, fx: ['rain', 'broken']},
+    {beat: 5, place: 'bridge', time: 'night', mood: 'epic', keep: [3, 8], sfx: ['hit'], lines: [N("But one thread can't hold a bridge.")],
+      actors: [{id: 'junie', at: JUNIE, do: 'brace', feel: 'scared'}, {id: 'finn', at: FINN, do: 'brace', feel: 'worried'}],
+      threads: [{from: 'finn', to: 'junie', color: BLUE, wide: 2.4, sag: 0.3}],
+      camera: {move: 'high', on: [0, 2.8, -1], d: 21, a: 0.5, h: 8}, fx: ['rain', 'collapse', 'rumble']},
+    {beat: 5, place: 'bridge', time: 'night', mood: 'epic', keep: [3, 8], sfx: ['pop', ['pop', 0.33], ['pop', 0.66]], lines: [say('finn', 'I promise to walk you to school! I promise you my dessert! I promise to dance at your wedding!')],
+      actors: [{id: 'finn', at: FINN, do: 'brace', feel: 'angry'}],
+      threads: web(26, {wide: 1.4}),
+      camera: {move: 'pull', on: [0, 3.6, -5], d: 10, d2: 17, a: 0.2, h: 2.4}, fx: ['rain', 'broken']},
+    {beat: 6, place: 'bridge', time: 'night', mood: 'epic', sfx: ['boom'], keep: [3, 8], lines: [N('Ninety-nine promises. Ninety-nine threads. And he was still slipping.')],
+      actors: [{id: 'finn', at: [0, -5.6], path: [[0, -4.6]], move: [0.3, 1], acts: [{at: 0, do: 'brace', feel: 'scared'}], stay: true}, {id: 'junie', at: JUNIE, do: 'scared', feel: 'crying'}],
+      threads: web(60, {wide: 1.1, grow: undefined}),
+      camera: {move: 'orbit', on: [0, 3, -1.6], d: 19, a: 0.75, a2: 0.35, h: 6}, fx: ['rain', 'broken', 'rumble']},
+    {beat: 6, place: 'bridge', time: 'night', mood: 'hush', sfx: ['heart'], lines: [say('finn', "Dad, I can't hold her.", 0.3)],
+      actors: [{id: 'finn', at: [0, -5], do: 'brace', feel: 'crying'}],
+      threads: web(14, {wide: 1.2, grow: undefined}),
+      camera: {move: 'close', on: 'finn', d: 9, d2: 7, a: 0.12}, fx: ['rain', 'broken']},
+    {beat: 7, place: 'bridge', time: 'night', mood: 'wonder', sfx: ['sting', ['chime', 0.3]], lines: [N('Then one more thread pulled tight behind him. Old. Golden. And it came from the river.', 0.3)],
+      actors: [{id: 'finn', at: [0, -5], acts: [{at: 0, do: 'brace', feel: 'crying'}, {at: 0.3, do: 'look', feel: 'shocked'}]}],
+      threads: [{from: [-9, -8, 3], to: [-0.5, 3, -4.6], color: GOLD, wide: 3.4, sag: 0.2, grow: [0, 0.35]}, ...web(8, {wide: 0.8, grow: undefined})],
+      camera: {move: 'orbit', on: [-1.6, 3, -4.4], d: 17, a: 0.1, a2: 0.5, h: 3.4}, fx: ['rain', 'broken']},
+    {beat: 7, place: 'bridge', time: 'sunset', mood: 'sad', lines: [N("It was his dad's promise. All those years, Finn never heard it snap. Because it never did.")],
+      actors: [{id: 'dad', at: [1.5, 2], do: 'kneel', feel: 'happy', face: -30, glow: GOLD, glowIn: 1}, {id: 'finn', at: [-1.6, 2.4], do: 'hug', feel: 'happy', face: 30, look: {size: 0.6}}],
+      threads: [{from: [0.8, 2.6, 2.7], to: [-1.1, 1.9, 2.9], color: GOLD, wide: 3.4, sag: 0.25}],
+      camera: {move: 'push', on: [0.4, 3.6, 2], d: 18.5, d2: 14.5, a: 0.1, h: 1.6}, fx: ['fireflies']},
+    {beat: 8, place: 'bridge', time: 'dawn', mood: 'epic', sfx: ['rise'], lines: [N('Dad was still holding on. And together, they pulled Junie home.')],
+      actors: [{id: 'finn', at: [-1.2, -6.4], do: 'hug', feel: 'crying', face: 35}, {id: 'junie', at: [1.1, -5.8], do: 'hug', feel: 'happy', face: -35}],
+      threads: [{from: 'finn', to: 'junie', color: BLUE, wide: 2, sag: 0.1}, {from: [-9, -8, 3], to: [-1.8, 3, -5.8], color: GOLD, wide: 3, sag: 0.2}],
+      camera: {move: 'push', on: [-0.2, 3.4, -6], d: 16, d2: 12, a: 0.15, h: 1.6}, fx: ['fireflies']},
+    {beat: 8, place: 'school', time: 'day', mood: 'happy', lines: [N('The next morning, he walked her to school. And gave up his dessert.')],
+      actors: [{id: 'finn', at: [-3.4, 1.4], path: [[-1.5, 1.4]], move: [0, 0.5], do: 'walk', feel: 'laughing', face: 22, hold: 'box'}, {id: 'junie', at: [-0.4, 1.8], path: [[1.6, 1.8]], move: [0, 0.5], acts: [{at: 0, do: 'walk', feel: 'laughing'}, {at: 0.55, do: 'cheer', feel: 'laughing'}], face: -15}],
+      threads: [{from: 'finn', to: 'junie', color: BLUE, wide: 2, sag: 0.3}, {from: 'finn', to: 'junie', color: PINK, wide: 1.6, sag: 0.8}],
+      camera: {move: 'track', on: [-0.2, 3.4, 1.6], d: 18.5, a: 0.25, a2: 0.05}},
+    {beat: 9, place: 'townhall', time: 'sunset', mood: 'wonder', sfx: ['chime'], hold: 1.5, overlay: 'THE END', lines: [N('So be careful what you promise. Someone might be hanging on it.')],
+      actors: [{id: 'finn', at: [-1.3, 3.4], do: 'wave', feel: 'happy', face: 10}, {id: 'junie', at: [1.3, 3.8], do: 'jump', feel: 'laughing', face: -10}, {id: 'mayor', at: [4, -0.6], do: 'wave', feel: 'happy'}, {id: 'baker', at: [-4, -0.6], do: 'cheer', feel: 'laughing'}],
+      threads: [...fan(16, 'finn', [0, 5, -3, 7, 5], {wide: 1.5, grow: [0, 0.4]}), {from: 'finn', to: 'junie', color: BLUE, wide: 2, sag: 0.3}, {from: 'finn', to: [0, 22, -10], color: GOLD, wide: 2.6, sag: -0.4}],
+      camera: {move: 'pull', on: [0, 4, 2.4], d: 13, d2: 24, a: 0.1, h: 3}, fx: ['fireflies']},
+  ],
+};

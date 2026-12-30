@@ -86,6 +86,18 @@ export const ACTIONS = {
   sit: (t, s) => { const p = idle(t, s); p.y = -1.0; p.legL = [-PI / 2, 0, 0.04]; p.legR = [-PI / 2, 0, -0.04]; p.armL = [-0.55, 0, 0]; p.armR = [-0.55, 0, 0]; return p; },
   sitmock: (t, s) => { const p = ACTIONS.sit(t, s); const q = ACTIONS.mock(t, s); p.armR = q.armR; p.head = q.head; return p; },
   sleep: (t, s) => { const p = base(); p.tilt = [-PI / 2, 0, 0]; p.y = -0.35 + sin(t * 1.6) * 0.03; p.z = 2.4; return p; },
+  // arms spread wide to block or protect
+  shield: (t, s) => { const p = idle(t, s); const k = ease(t / 0.3); p.armL = [-0.25 * k, 0, 1.5 * k + sin(t * 3) * 0.04]; p.armR = [-0.25 * k, 0, -1.5 * k - sin(t * 3) * 0.04]; p.legL = [0, 0, 0.16 * k]; p.legR = [0, 0, -0.16 * k]; p.tilt = [0.06 * k, 0, 0]; return p; },
+  // leaning back against a pull
+  brace: (t, s) => { const p = idle(t, s); const j = sin(t * 23) * 0.03; p.tilt = [-0.3 + j, 0, 0]; p.armL = [-1.35 + j, 0, -0.2]; p.armR = [-1.35 - j, 0, 0.2]; p.legL = [-0.5, 0, 0.1]; p.legR = [0.3, 0, -0.1]; p.head = [0.2, 0, j]; return p; },
+  reach: (t, s) => { const p = idle(t, s); const k = ease(t / 0.35); p.armL = [-1.5 * k + sin(t * 6) * 0.06, 0, -0.12]; p.armR = [-1.5 * k - sin(t * 6) * 0.06, 0, 0.12]; p.tilt = [0.22 * k, 0, 0]; p.head = [-0.2 * k, 0, 0]; return p; },
+  hug: (t, s) => { const p = idle(t, s); p.armL = [-1.3, 0, -0.5]; p.armR = [-1.3, 0, 0.5]; p.tilt = [0.08, sin(t * 2) * 0.05, 0]; p.head = [0.12, 0, 0.12]; return p; },
+  shrug: (t, s) => { const p = idle(t, s); const k = abs(sin(min(t * 2.4, PI))); p.armL = [-0.8, 0, 0.35 + k * 0.4]; p.armR = [-0.8, 0, -0.35 - k * 0.4]; p.head = [0, 0, 0.14]; return p; },
+  nod: (t, s) => { const p = idle(t, s); p.head = [0.12 + sin(t * 6) * 0.2, 0, 0]; return p; },
+  kneel: (t, s) => { const p = idle(t, s); p.y = -0.85; p.legL = [-1.5, 0, 0]; p.legR = [0.75, 0, 0]; p.head = [0.15, 0, 0]; p.armL[0] = -0.6; return p; },
+  duck: (t, s) => { const p = idle(t, s); const k = ease(t / 0.18); p.y = -0.9 * k; p.tilt = [0.55 * k, 0, 0]; p.legL = [-1.1 * k, 0, 0.1]; p.legR = [-0.9 * k, 0, -0.1]; p.armL = [-2.6 * k, 0, -0.35]; p.armR = [-2.6 * k, 0, 0.35]; return p; },
+  slip: (t, s) => { const p = idle(t, s); const k = ease(t / 0.45); p.tilt = [-1.2 * k, 0, sin(t * 9) * 0.05]; p.y = sin(min(t / 0.45, 1) * PI) * 0.9 - 1.2 * k; p.armL = [-1.8 * k, 0, 1 * k]; p.armR = [-1.8 * k, 0, -1 * k]; p.legL = [-0.9 * k, 0, 0.1]; p.legR = [-0.4 * k, 0, -0.1]; return p; },
+  jump: (t, s) => { const p = idle(t, s); const h = abs(sin(t * 4.4)); p.y = h * 1.5; p.armL = [-2.6 * h, 0, 0.3]; p.armR = [-2.6 * h, 0, -0.3]; p.legL = [-0.5 * h, 0, 0]; p.legR = [0.3 * h, 0, 0]; return p; },
   fall: (t, s) => { const p = idle(t, s); const k = ease(t / 0.5); p.tilt = [-1.45 * k, 0, 0]; p.y = -1.5 * k; p.armL = [-2.4 * k, 0, 0.6 * k]; p.armR = [-2.4 * k, 0, -0.6 * k]; p.legL = [-0.5 * k, 0, 0]; return p; },
 };
 

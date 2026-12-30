@@ -17,6 +17,12 @@ export const MOVES = {
   chase: (f, p, o) => ({pos: polar(f, (o.a ?? 0.35) + sin(p * 5) * 0.08, lerp(o.d ?? 11, 8.5, p), 0.2 + sin(p * 4) * 0.5)}),
   high: (f, p, o) => ({pos: polar(f, lerp(o.a ?? 0.5, 0.2, p), lerp(o.d ?? 18, 14, p), o.h ?? 10)}),
   crane: (f, p, o) => ({pos: polar(f, lerp(o.a ?? 0.7, o.a2 ?? 0.1, p), lerp(o.d ?? 70, o.d2 ?? 20, p), lerp(o.h ?? 42, o.h2 ?? 2.5, p))}),
+  // quick punch-in that then holds, for reactions
+  snap: (f, p, o) => { const k = Math.min(1, p / 0.16); return {pos: polar(f, o.a ?? 0.15, lerp(o.d ?? 13, o.d2 ?? 8, 1 - (1 - k) ** 3) - p * 0.4, o.h ?? 0.4)}; },
+  // slides sideways past the subject
+  pan: (f, p, o) => { const q = polar(f, o.a ?? 0, o.d ?? 18, o.h ?? 1.6); q[0] += lerp(-(o.w ?? 4), o.w ?? 4, p); return {pos: q}; },
+  // from behind a shoulder: put the near actor beside the line of sight
+  shoulder: (f, p, o) => ({pos: polar(f, lerp(o.a ?? 0.5, (o.a ?? 0.5) * 0.85, p), lerp(o.d ?? 12, o.d2 ?? 10.5, p), o.h ?? 1.4)}),
   rise: (f, p, o) => ({pos: polar(f, lerp(0, o.a ?? 0.4, p), lerp(o.d ?? 12, o.d2 ?? 60, p), lerp(1, o.h ?? 34, p))}),
 };
 
