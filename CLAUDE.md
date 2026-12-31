@@ -23,7 +23,7 @@ Do all of this without asking questions:
    - Last shot: `overlay: 'THE END'`, `hold: 1.5`. YouTube title under 90 characters. 5-8 hashtags, first one `#shorts`.
    - Only show what the engine has: places and times in `OPTIONS` (`server/director.mjs`), actions in `src/engine/poses.js`, cameras in
      `src/engine/camera.js`, moods and `sfx` in `server/audio.mjs` (`sfx: ['whoosh', ['thunder', 0.5]]` = halfway through the shot), hand props `file`, `phone`,
-     `box`, `torch`, `papers` with text, `parcels`, `dogs`, `threads` (glowing ropes), `vehicles` (a truck), `balls`, actors with `shadow: true` (a living
+     `box`, `torch`, `papers` with text, `parcels`, `dogs`, `threads` (glowing ropes), `vehicles` (a truck), `balls`, `things` (`sandwich`, `kite`, `homework`, `fence`, `treehouse` on little legs; `knot`, `loaf`, `table`, `blanket`, `bolt`; a giant `robot` with poses, see `things.js`), a digital `counter`, actors with `shadow: true` (a living
      shadow), name `tag`s, `glow`, and the `fx` in `stage.js` (`rain`, `snow`, `confetti`...).
      The `bridge` is 6 wide: keep actors within x -2 to 2. Optional `captions: 'cyan'` or `'plain'` changes the highlight. A new prop or place is welcome if the story needs one, but build and check it first.
    - Family friendly. No real people, brands or existing characters.

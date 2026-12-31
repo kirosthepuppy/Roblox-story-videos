@@ -15,6 +15,7 @@ import {LEGACY, RUBRIC, scoreStory, storyProblems, timingReport} from './story.m
 import {FX, MOOD_NAMES} from './audio.mjs';
 import {ACTIONS} from '../src/engine/poses.js';
 import {MOVES} from '../src/engine/camera.js';
+import {THINGS} from '../src/engine/things.js';
 
 const run = promisify(execFile);
 const LEDGER = path.join(ROOT, 'episodes.json');
@@ -50,6 +51,7 @@ export const validate = (s, name, done = ledger()) => {
     need(MOVES[q.camera?.move], `shot ${i + 1}: unknown camera ${q.camera?.move}`);
     need(!q.mood || MOOD_NAMES.includes(q.mood), `shot ${i + 1}: unknown mood ${q.mood}`);
     for (const x of [].concat(typeof q.sfx === 'string' ? [q.sfx] : q.sfx || [])) need(FX[[].concat(x)[0]], `shot ${i + 1}: unknown sfx ${x}`);
+    for (const d of q.things || []) need(THINGS.includes(d.kind), `shot ${i + 1}: unknown thing ${d.kind}`);
     for (const a of q.actors) {
       need(!a.id || s.cast[a.id], `shot ${i + 1}: ${a.id} is not in the cast`);
       for (const d of [a.do, ...(a.acts || []).map((x) => x.do)]) need(!d || ACTIONS[d], `shot ${i + 1}: unknown action ${d}`);

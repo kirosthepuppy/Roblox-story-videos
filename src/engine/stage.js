@@ -6,6 +6,7 @@ import {buildRoom, ROOMS} from './interiors.js';
 import {Character} from './character.js';
 import {buildSet, SETS} from './sets.js';
 import {makeTruck, moveVehicle, Threads} from './extras.js';
+import {Counter, makeThing, moveThing, thingKey} from './things.js';
 import {ACTIONS, blend, blinkAt, clamp, ease, lerp} from './poses.js';
 import {cameraAt} from './camera.js';
 
@@ -98,6 +99,8 @@ export class Stage {
     this.ring.visible = false;
     this.scene.add(this.ring);
     this.threads = new Threads(this.scene);
+    this.counter = new Counter(this.scene);
+    this.things = new Map();
   }
 
   place(name) {
@@ -273,6 +276,8 @@ export class Stage {
     this.vehicles.forEach((g) => { g.visible = false; });
     this.balls.forEach((g) => { g.visible = false; });
     (shot.balls || []).forEach((v, i) => { this.balls[i] ??= (() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.75, 18, 12), new THREE.MeshPhongMaterial({color: '#e0523f', shininess: 60})); const band = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.09, 8, 28), new THREE.MeshPhongMaterial({color: '#ffffff'})); m.castShadow = true; m.add(band); this.scene.add(m); return m; })(); this.balls[i].visible = true; });
+    for (const g of this.things.values()) g.visible = false;
+    (shot.things || []).forEach((d, i) => { const k = thingKey(d, i); if (!this.things.has(k)) { const g = makeThing(d); this.scene.add(g); this.things.set(k, g); } this.things.get(k).visible = true; });
     (shot.vehicles || []).forEach((v, i) => { this.vehicles[i] ??= (() => { const g = makeTruck(v.color); this.scene.add(g); return g; })(); this.vehicles[i].visible = true; });
     (shot.parcels || []).forEach((d, i) => { const g = this.parcel(i); g.visible = true; g.userData.tape.material.color.set(d.tape || '#e8d29a'); });
     if (this.outdoor) {
@@ -341,7 +346,7 @@ export class Stage {
       if (line && ['idle', 'sad', 'look', 'happy'].includes(stand)) stand = 'talk';
       let pose = poseOf(stand, since);
       if (n > 0 && since < 0.28) pose = blend(poseOf(acts[n - 1].do, t), pose, ease(since / 0.28));
-      if (l.len) {
+      if (l.len && !a.ride) { // ride: carried along, so no walking
         const name = ['sneak', 'sadwalk', 'run'].includes(acts[0].do) ? acts[0].do : gait;
         if (m.moving) pose = poseOf(name, t);
         else if (t >= m.end) pose = blend(poseOf(name, t), poseOf(['sneak', 'sadwalk', 'run', 'walk'].includes(stand) ? 'idle' : stand, t - m.end), ease((t - m.end) / 0.25));
@@ -392,6 +397,7 @@ export class Stage {
       this.balls[i].position.set(ox + x, oy + (v.y ?? this.floor) + 0.75 + Math.abs(Math.sin(t * 5)) * 1.1 * (1 - k * 0.6), oz + lerp(v.at[1], end[1], k));
       this.balls[i].rotation.set(0.5, 0, -x / 0.75);
     });
+    (shot.things || []).forEach((d, i) => moveThing(d, this.things.get(thingKey(d, i)), t, dur, this.origin, this.floor, i));
     this.threads.draw(shot.threads, pos, t, dur, this.origin, this.floor);
 
     // focus: actor id(s), explicit point, or the middle of everybody
@@ -413,6 +419,8 @@ export class Stage {
       this.camera.updateProjectionMatrix();
     }
     this.sky.position.copy(this.camera.position);
+    this.camera.updateMatrixWorld();
+    this.counter.draw(shot.counter, t, dur, this.origin, this.camera);
 
     const c = this.outdoor ? new THREE.Vector3(ox + f[0], 0, oz + f[2] - (this.shadowSize > 40 ? 10 : 2)) : new THREE.Vector3(0, 0, 2);
     // snap to the shadow texel grid so edges do not shimmer while the camera tracks
