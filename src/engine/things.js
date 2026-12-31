@@ -55,6 +55,27 @@ const BUILD = {
   table: (g, d) => { const w = d.wide || 5.6; box(g, w, 0.3, 2.4, '#c98f55', 0, 2.05, 0); box(g, w - 0.4, 0.06, 2, '#fbf3e0', 0, 2.22, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) box(g, 0.3, 1.9, 0.3, '#8a5a36', x * (w / 2 - 0.3), 0.95, z * 0.9); },
   blanket: (g, d) => { box(g, 3.5, 0.9, 2.7, d.color || '#8fd3e0', 0, 0.45, 0); box(g, 0.5, 0.96, 2.76, '#ffffff', -1.6, 0.45, 0); },
   bolt: (g) => { add(g, new THREE.CylinderGeometry(0.62, 0.62, 0.36, 6).rotateX(Math.PI / 2), phong('#ffc93a'), 0, 0.6, 0.2); add(g, new THREE.CylinderGeometry(0.26, 0.26, 0.9, 10).rotateX(Math.PI / 2), phong('#e0a020'), 0, 0.6, -0.4); },
+  button: (g, d) => { // the undo button: a red dome with a white back-arrow; {press: 0.5} pushes it in
+    const c = d.color || '#e8322e';
+    add(g, new THREE.CylinderGeometry(1.5, 1.7, 0.7, 28).rotateX(Math.PI / 2), phong('#e9eef0'), 0, 1.7, 0);
+    const p = pivot(g, 0, 1.7, 0.35);
+    g.userData.press = p;
+    add(p, new THREE.CylinderGeometry(1.12, 1.18, 0.6, 28).rotateX(Math.PI / 2), new THREE.MeshPhongMaterial({color: c, emissive: c, emissiveIntensity: 0.3, shininess: 80}), 0, 0, 0.2);
+    add(p, new THREE.TorusGeometry(0.52, 0.12, 8, 24, Math.PI * 1.4).rotateZ(-Math.PI * 0.55), neon('#ffffff'), 0, 0, 0.52);
+    const tip = add(p, new THREE.ConeGeometry(0.3, 0.5, 3), neon('#ffffff'), -0.45, 0.42, 0.52); tip.rotation.z = 0.9;
+  },
+  cake: (g) => {
+    add(g, new THREE.CylinderGeometry(1.2, 1.2, 0.8, 24), phong('#f7c9d6'), 0, 0.4, 0); add(g, new THREE.CylinderGeometry(0.8, 0.8, 0.6, 24), phong('#ffffff'), 0, 1.1, 0);
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; box(g, 0.1, 0.5, 0.1, '#4fb0ff', Math.cos(a) * 0.5, 1.6, Math.sin(a) * 0.5); add(g, new THREE.SphereGeometry(0.11, 8, 6), neon('#ffd23f'), Math.cos(a) * 0.5, 1.95, Math.sin(a) * 0.5); }
+  },
+  phone: (g) => { box(g, 0.8, 0.12, 1.4, '#17171c', 0, 0.06, 0); box(g, 0.66, 0.04, 1.2, '#9fe0ff', 0, 0.13, 0, true); },
+  bowl: (g, d) => { add(g, new THREE.CylinderGeometry(0.8, 0.45, 0.6, 20), phong('#4fb0ff'), 0, 0.3, 0); add(g, new THREE.CylinderGeometry(0.68, 0.68, 0.06, 20), phong(d.color || '#e8743a'), 0, 0.6, 0); },
+  bunting: (g, d) => { // party flags on two poles
+    const w = d.wide || 14; const c = ['#ff5a4f', '#ffd23f', '#4fb0ff', '#7ed957', '#b58cff'];
+    for (const s of [-1, 1]) { box(g, 0.3, 10, 0.3, '#e9eef0', (s * w) / 2, 5, 0); add(g, new THREE.SphereGeometry(0.4, 12, 8), phong('#ffd23f'), (s * w) / 2, 10.2, 0); }
+    for (let i = 0; i < 11; i++) { const k = (i + 0.5) / 11; const f = add(g, new THREE.ConeGeometry(0.62, 1.2, 3), phong(c[i % 5]), (k - 0.5) * w, 9.2 - Math.sin(k * Math.PI) * 1.4, 0); f.rotation.x = Math.PI; f.scale.z = 0.12; }
+  },
+  balloons: (g) => { ['#ff5a4f', '#ffd23f', '#4fb0ff', '#7ed957'].forEach((c, i) => { const x = (i - 1.5) * 0.9; const y = 5 + (i % 2) * 1.1; const b = add(g, new THREE.SphereGeometry(0.75, 16, 12), phong(c), x, y, (i % 2) * 0.5); b.scale.y = 1.2; const s = box(g, 0.05, y, 0.05, '#ffffff', x / 2, y / 2 - 0.3, 0); s.rotation.z = -x / y; }); },
   robot: (g) => {
     const u = g.userData;
     u.body = pivot(g, 0, 0, 0);
@@ -145,8 +166,10 @@ export const moveThing = (d, g, t, dur, [ox, oy, oz], floor, i) => {
   const hop = legs && d.hop !== false ? Math.abs(Math.sin(t * (going ? 10 : 4) + i * 1.3)) * (going ? 0.55 : 0.12) * g.scale.x : 0;
   g.position.set(ox + lerp(d.at[0], end[0], k), oy + floor + lerp(d.y || 0, d.y2 ?? d.y ?? 0, k) + hop, oz + lerp(d.at[1], end[1], k));
   const face = ((d.face || 0) * Math.PI) / 180;
+  if (d.shake && t % 0.9 < 0.5) g.position.x += Math.sin(t * 70) * 0.07;
   g.rotation.set(0, (going && !d.fly && d.face === undefined ? Math.atan2(end[0] - d.at[0], end[1] - d.at[1]) : face) + (d.spin ? t * d.spin : 0), d.fly ? k * 5 : legs ? Math.sin(t * 7 + i) * 0.06 : 0);
   legs?.forEach((l, q) => { l.rotation.x = Math.sin(t * 14 + q * Math.PI + i) * (going ? 0.9 : 0.1); });
+  if (g.userData.press) g.userData.press.position.z = 0.35 - (d.press !== undefined ? Math.sin(clamp((p - d.press) / 0.25) * Math.PI) * 0.4 : 0);
   if (d.kind === 'robot') moveRobot(d, g, t, p, going, far * k);
 };
 

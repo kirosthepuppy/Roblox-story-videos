@@ -186,6 +186,9 @@ export class Character {
     } else if (name === 'box') {
       add(rbox(1.3, 1.1, 1.1, 0.06), '#c89455', 0, 0, 0);
       add(rbox(0.3, 1.14, 1.14, 0.03), '#e8d29a', 0, 0, 0);
+    } else if (name === 'undo') {
+      add(new THREE.CylinderGeometry(0.62, 0.7, 0.36, 20), '#e9eef0', 0, 0, 0);
+      add(new THREE.CylinderGeometry(0.44, 0.48, 0.3, 20), '#ff3a30', 0, 0.26, 0, true);
     } else if (name === 'torch') {
       add(new THREE.CylinderGeometry(0.14, 0.2, 0.9, 10).rotateX(Math.PI / 2), '#33343c', 0, 0, 0);
       add(new THREE.CircleGeometry(0.2, 12), '#fff3bd', 0, 0, 0.46, true);
@@ -194,7 +197,7 @@ export class Character {
       add(rbox(1.05, 1.35, 0.14, 0.02), '#fbf8ee', 0, 0.02, 0.02);
     }
     g.position.set(0, 1.15, 1.75);
-    g.rotation.x = -0.55;
+    g.rotation.x = name === 'undo' ? 0.95 : -0.55;
     this.props[name] = g;
     this.body.add(g);
   }

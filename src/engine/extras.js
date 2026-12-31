@@ -20,8 +20,10 @@ export class Threads {
     let n = 0;
     const [a, b, c, d] = [0, 0, 0, 0].map(() => new THREE.Vector3());
     const [m, q, s, up, col] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(0, 1, 0), new THREE.Color()];
-    const spot = (v, x) => (Array.isArray(x) ? v.set(...x) : v.set(pos[x][0], pos[x][1] - 1.7, pos[x][2] + 0.4));
+    let side = 0; // moves the ends beside the body, so a rope never crosses a face
+    const spot = (v, x) => (Array.isArray(x) ? v.set(...x) : v.set(pos[x][0] + side, pos[x][1] - 1.7, pos[x][2] + 0.4));
     list.slice(0, MAX).forEach((h, i) => {
+      side = h.side || 0;
       spot(a, h.from);
       spot(b, h.to);
       const [g0, g1] = h.grow || [0, 0];

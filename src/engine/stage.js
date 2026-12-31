@@ -320,15 +320,22 @@ export class Stage {
     if (i < 0) i = episode.shots.length - 1;
     const shot = episode.shots[i];
     if (i !== this.shotIndex || shot !== this.shot) this.setup(shot, i);
-    const t = Math.max(0, time - shot.start);
     const dur = shot.end - shot.start;
+    const now = Math.max(0, time - shot.start);
+    const t = shot.reverse ? Math.max(0, dur - now) : now; // reverse: the whole scene plays backwards
     const [ox, oy, oz] = this.origin;
     const fx = shot.fx || [];
     const pos = {};
 
     for (const l of this.live) {
       l.m = this.motion(l, t, dur);
-      if (l.a.id) pos[l.a.shadow ? `${l.a.id}-shadow` : l.a.id] = [l.m.x, (l.a.y || 0) + 4.6 * l.ch.scale, l.m.z];
+      // y2: floats from y (or the floor) up or down to y2 during lift: [0, 1]
+      const [u0, u1] = l.a.lift || [0, 1];
+      const base = l.a.y ?? this.floor;
+      l.y = l.a.y2 === undefined ? base : lerp(base, l.a.y2, ease((t / dur - u0) / (u1 - u0)));
+      if (l.a.float) l.y += Math.sin(t * 2.2 + l.seed) * 0.18;
+      const high = l.a.y2 === undefined ? l.a.y || 0 : l.y;
+      if (l.a.id) pos[l.a.shadow ? `${l.a.id}-shadow` : l.a.id] = [l.m.x, high + 4.6 * l.ch.scale, l.m.z];
     }
     for (const l of this.live) {
       const {a, ch, m, seed} = l;
@@ -365,7 +372,7 @@ export class Stage {
         const rest = a.stay ? m.walkYaw : yaw;
         yaw = m.moving || t < m.start ? m.walkYaw : turn(m.walkYaw, rest, ease((t - m.end) / 0.35));
       }
-      ch.root.position.set(ox + m.x, oy + (a.y ?? this.floor), oz + m.z);
+      ch.root.position.set(ox + m.x, oy + l.y, oz + m.z);
       ch.root.rotation.y = yaw;
       ch.holdProp(act.hold ?? a.hold);
       const g = act.glow ?? a.glow;
@@ -439,7 +446,7 @@ export class Stage {
   }
 
   effects(fx, t, f, shot) {
-    const kind = ['confetti', 'burst', 'rain', 'snow', 'sparks', 'fireflies', 'machine'].find((k) => fx.includes(k));
+    const kind = ['confetti', 'burst', 'rain', 'snow', 'sparks', 'fireflies', 'machine', 'fireworks'].find((k) => fx.includes(k));
     this.bits.visible = Boolean(kind);
     this.ring.visible = kind === 'burst' || kind === 'machine';
     if (!kind) return;
@@ -467,6 +474,14 @@ export class Stage {
       } else if (kind === 'confetti') {
         p.set(f[0] + (a - 0.5) * 34 + Math.sin(t * 2 + b * 9), 26 - ((t * (4 + w * 4) + b * 26) % 26), f[2] + (u - 0.6) * 34);
         s.set(size * 1.7, size * 1.7, 0.04);
+      } else if (kind === 'fireworks') { // seven bursts in the sky, one after another
+        const n = i % 7;
+        const life = ((t + 0.35 + n * 0.37) % 2.2) - 0.1;
+        const ang = a * 6.283;
+        const up = Math.acos(2 * b - 1);
+        const far = 5.5 * (1 - Math.exp(-3 * Math.max(0, life)));
+        p.set(f[0] + ((n * 37) % 23) - 11 + Math.sin(up) * Math.cos(ang) * far, 14 + ((n * 5) % 7) + Math.cos(up) * far - life * life * 1.2, f[2] - 16 + Math.sin(up) * Math.sin(ang) * far);
+        s.setScalar(life > 0 ? 0.55 * Math.max(0, 1 - life / 1.8) : 0);
       } else {
         const wait = kind === 'sparks' ? w * 1.5 : a * 0.35;
         const life = kind === 'sparks' ? (t0 + w * 2) % 0.9 : t0 - wait;
@@ -481,7 +496,7 @@ export class Stage {
       p.x += ox;
       p.z += oz;
       this.bits.setMatrixAt(i, m.compose(p, q, s));
-      this.bits.setColorAt(i, plain ? c.set(plain) : c.setHSL(v, 0.95, 0.6));
+      this.bits.setColorAt(i, plain ? c.set(plain) : c.setHSL(kind === 'fireworks' ? ((i % 7) * 0.147) % 1 : v, 0.95, 0.62));
     });
     this.bits.instanceMatrix.needsUpdate = true;
     this.bits.instanceColor.needsUpdate = true;
