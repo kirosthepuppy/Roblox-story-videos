@@ -48,15 +48,17 @@ export const storyProblems = (s, name, ledger) => {
   const bad = [];
   const need = (ok, msg) => { if (!ok) bad.push(msg); };
   const others = ledger.filter((e) => e.name !== name);
+  const at = ledger.findIndex((e) => e.name === name);
+  const before = at < 0 ? others : ledger.slice(0, at); // rotation looks at what came before this episode, also when an old one is checked again
   const title = s.youtube?.title || '';
   need(/^in this (world|town), /i.test(s.shots[0].lines[0]?.text || ''), 'the first line must be "In this world, <rule>" or "In this town, <rule>"');
   need(/^in this (world|town), /i.test(title), 'youtube.title must lead with "In This World, <rule>" or "In This Town, <rule>"');
   const hook = (s.shots[0].lines[0]?.text || '').match(/^in this (world|town)/i)?.[1].toLowerCase();
   need(s.hook === hook && title.toLowerCase().startsWith(`in this ${hook}`), 'hook must be "world" or "town" and match the first line and the title');
-  const recent = others.filter((e) => e.hook).slice(-2);
+  const recent = before.filter((e) => e.hook).slice(-2);
   need(!(recent.length === 2 && recent.every((e) => e.hook === s.hook)), `the last two episodes both used "In This ${s.hook}": use the other opening (A/B test)`);
   need(THEMES[s.theme], `theme must be one of ${Object.keys(THEMES).join(', ')}`);
-  need(others.filter((e) => e.theme).at(-1)?.theme !== s.theme, `the last episode was also "${s.theme}": rotate themes`);
+  need(before.filter((e) => e.theme).at(-1)?.theme !== s.theme, `the last episode was also "${s.theme}": rotate themes`);
   const idea = `${s.premise} ${title}`;
   need(!/born (gr[ae]y|colou?rless|without (a )?colou?r)|colou?rs? (is|are|equals?|means?|decides?) (your )?(money|power|wealth|status|rank)|(assigned|given) (a|your) (colou?r|rank|number) at birth/i.test(idea), 'overused premise: born gray / color or rank decides your status');
   for (const e of others) need(alike(s.premise, e.premise) < 0.5, `premise is too close to "${e.title}"`);

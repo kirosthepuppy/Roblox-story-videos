@@ -82,6 +82,8 @@ test('new stories: rule-first hook, 210-245 words, nine beats, score gate', asyn
   fails({shots: s.shots.slice(0, 15)}, /words/);
   fails({score: {...s.score, emotion: [2, 'not moving at all'], twist: [2, 'easy to guess it'], suspense: [2, 'nothing happens']}}, /below 78/);
   fails({}, /rotate themes/, [{name: 'a', premise: 'x', theme: 'emotional'}]);
+  const finished = [{name: 'x-test', premise: 'x', theme: 'emotional'}, {name: 'later', premise: 'y', theme: 'emotional'}]; // a later episode must not fail an older one
+  assert.deepEqual(storyProblems(s, 'x-test', finished), []);
   fails({}, /A\/B/, ['a', 'b'].map((name) => ({name, premise: 'x', hook: 'world', theme: 'horror'})));
   fails({}, /too close/, [{name: 'a', title: 'A', premise: s.premise}]);
 });
