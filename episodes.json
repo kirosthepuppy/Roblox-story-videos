@@ -91,5 +91,19 @@
     "score": 92,
     "wpm": 227,
     "from": "sleep-for-skill"
+  },
+  {
+    "name": "unfinished-things",
+    "title": "The Robot That Followed Milo",
+    "date": "2026-12-31",
+    "premise": "Whatever you start and do not finish grows legs and hops after you. Milo, who quits everything halfway, has a parade behind him, until the giant robot he abandoned in the garage gets up too.",
+    "twist": "The robot is not hunting Milo: it has been swallowing his half-done projects to finish them for him, and the only thing it cannot finish is itself.",
+    "ending": "Milo turns the last bolt, the finished robot carries him to school on its shoulder, and nothing follows him anymore except a friend.",
+    "youtubeTitle": "In This Town, Anything You Leave Unfinished FOLLOWS You… 🤖 He Forgot One",
+    "hook": "town",
+    "theme": "comedy",
+    "score": 90,
+    "wpm": 220,
+    "from": "unfinished-things"
   }
 ]
