@@ -170,13 +170,14 @@ export class Stage {
       const pink = new THREE.MeshBasicMaterial({color: '#ff7d8a'});
       const box = (w, h, d, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
       const pivot = (x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); g.add(p); return p; };
-      box(1, 0.95, 1.8, fur, 0, 1.15, 0);
+      const belly = box(1, 0.95, 1.8, fur, 0, 1.15, 0);
       box(1.04, 0.5, 0.6, new THREE.MeshPhongMaterial({color: '#d9483b'}), 0, 1.4, 0.72);
       const head = pivot(0, 1.75, 1.05);
       box(1.15, 1.05, 0.95, fur, 0, 0.25, 0.1, head);
       box(0.6, 0.45, 0.45, new THREE.MeshPhongMaterial({color: '#f1dcc0'}), 0, 0.02, 0.75, head);
       box(0.26, 0.18, 0.12, ink, 0, 0.2, 1.0, head);
       box(0.24, 0.3, 0.08, pink, 0, -0.26, 0.9, head);
+      const jaw = box(0.5, 0.2, 0.42, new THREE.MeshPhongMaterial({color: '#e0c4a0'}), 0, -0.24, 0.72, head);
       for (const s of [-1, 1]) {
         box(0.17, 0.26, 0.06, ink, s * 0.3, 0.42, 0.59, head);
         box(0.3, 0.75, 0.4, dark, s * 0.68, 0.3, 0.05, head);
@@ -184,7 +185,7 @@ export class Stage {
       const legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([x, z]) => { const p = pivot(x * 0.32, 0.75, z * 0.65); box(0.34, 0.75, 0.34, dark, 0, -0.37, 0, p); return p; });
       const tail = pivot(0, 1.5, -0.85);
       box(0.24, 0.85, 0.24, dark, 0, 0.35, -0.15, tail);
-      g.userData = {head, legs, tail};
+      g.userData = {head, legs, tail, jaw, belly};
       this.scene.add(g);
       this.dogs[i] = g;
     }
@@ -202,7 +203,10 @@ export class Stage {
     const way = d.path ? Math.atan2(end[0] - d.at[0], end[1] - d.at[1]) : 0;
     g.rotation.set(going && d.leap ? (k - 0.5) * 0.7 : 0, going ? way : ((d.face || 0) * Math.PI) / 180, 0);
     g.scale.setScalar(d.size || 1);
-    const {head, legs, tail} = g.userData;
+    const {head, legs, tail, jaw, belly} = g.userData;
+    belly.scale.set(d.fat || 1, 1 + ((d.fat || 1) - 1) * 0.5, 1); // fat: 1.8 = a very full dog
+    const line = d.id && this.shot.lines.find((q) => q.by === d.id && t >= q.start && t < q.end); // a talking dog
+    jaw.position.y = -0.24 - (line ? line.env[Math.floor((t - line.start) * 30)] | 0 : 0) * 0.07;
     tail.rotation.set(-0.5, 0, Math.sin(t * 19) * 0.65);
     head.rotation.set(-0.12 + Math.sin(t * 3) * 0.06, Math.sin(t * 1.6) * 0.2, Math.sin(t * 2.3) * 0.14);
     legs.forEach((l, i) => { l.rotation.x = going ? Math.sin(t * 16 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.8 : hop * (i < 2 ? -0.7 : 0.7); });
